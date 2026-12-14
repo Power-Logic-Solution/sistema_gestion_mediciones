@@ -3,6 +3,7 @@
 Sistema web para consultores de higiene y seguridad ocupacional. Sirve para:
 
 - Registrar empresas cliente y sus puestos o áreas de trabajo.
+- Organizar el trabajo por **visitas con código** (VIS-2026-001…): las evaluaciones de una visita quedan juntas aunque se hagan en días distintos, y su informe sale con un clic.
 - Registrar mediciones de iluminación, ruido, vibración, carga de fuego y otras (temperatura, humedad, polvo…). El sistema calcula los resultados y dice si cumplen.
 - Hacer seguimiento de las acciones correctivas, las próximas mediciones y la calibración de los equipos.
 - Ver las evaluaciones de cada empresa por tipo y por año, con un resumen anual (año × tipo) y una vista general de todas las empresas.
@@ -39,7 +40,7 @@ Los límites que trae el sistema (85 dB(A), 2,5 y 5 m/s², la tabla de lux por t
 do $$
 declare t text;
 begin
-  foreach t in array array['empresas','puestos','mediciones','equipos','acciones','ajustes'] loop
+  foreach t in array array['empresas','puestos','visitas','mediciones','equipos','acciones','ajustes'] loop
     execute format('create table if not exists public.%I (id text primary key, data jsonb not null, updated_at timestamptz default now())', t);
     execute format('alter table public.%I enable row level security', t);
     execute format('drop policy if exists "solo usuarios" on public.%I', t);
