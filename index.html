@@ -250,7 +250,7 @@ th{white-space:normal}.inl{display:flex;align-items:center;gap:8px;font-size:13p
     <div class="brand"><span class="logo"><svg style="color:#fff"><use href="#logo"/></svg></span><div><b class="cfgName">Mediciones Ocupacionales</b><small>Higiene industrial</small></div></div>
     <nav class="nav" aria-label="Secciones">
       <a href="#inicio" data-v="inicio"><svg><use href="#i-home"/></svg>Inicio</a>
-      <a href="#visitas" data-v="visitas"><svg><use href="#i-check"/></svg>Visitas</a>
+      <a href="#visitas" data-v="visitas"><svg><use href="#i-check"/></svg>Códigos</a>
       <a href="#empresas" data-v="empresas"><svg><use href="#i-build"/></svg>Empresas</a>
       <a href="#informes" data-v="informes"><svg><use href="#i-report"/></svg>Informes</a>
       <a href="#ajustes" data-v="ajustes"><svg><use href="#i-cog"/></svg>Ajustes</a>
@@ -323,7 +323,9 @@ const tb=t=>{const x=TIPOS[t]||TIPOS.otro;return `<span class="tb" style="--tc:$
 const VIS=id=>DB.visitas.find(x=>x.id===id);
 const visDe=eid=>DB.visitas.filter(v=>v.empresaId===eid).sort((a,b)=>(b.fecha||'').localeCompare(a.fecha||'')||(b.codigo||'').localeCompare(a.codigo||''));
 const medsV=vid=>DB.mediciones.filter(m=>m.visitaId===vid);
-const visCod=(y=today().slice(0,4))=>{const n=Math.max(0,...DB.visitas.map(v=>{const x=String(v.codigo||'').match(/^VIS-(\d{4})-(\d+)$/);return x&&x[1]===y?+x[2]:0}));return `VIS-${y}-${String(n+1).padStart(3,'0')}`};
+const PRE={ilum:'ILU',ruido:'RUI',vib:'VIB',fuego:'CF',otro:'OTR'};
+const visCod=(t,y=today().slice(0,4))=>{const pre=PRE[t]||'COD',n=Math.max(0,...DB.visitas.map(v=>{const x=String(v.codigo||'').match(/^([A-Z]+)-(\d{4})-(\d+)$/);return x&&x[1]===pre&&x[2]===y?+x[3]:0}));return `${pre}-${y}-${String(n+1).padStart(3,'0')}`};
+const visTipo=v=>v&&v.tipo?TIPOS[v.tipo].n:'Varios tipos';
 const visCodN=id=>VIS(id)?.codigo||'';
 const visRango=v=>{const F=medsV(v.id).map(m=>m.fecha).filter(Boolean).sort();if(!F.length)return fmtD(v.fecha);const a=F[0],b=F[F.length-1];return a===b?fmtD(a):(a.slice(0,4)===b.slice(0,4)?fmtD(a,{day:'numeric',month:'short'}):fmtD(a))+' – '+fmtD(b)};
 const MOTIVOS=['Evaluación inicial','Evaluación periódica','Remedición / seguimiento','A solicitud de la empresa'];
@@ -447,25 +449,26 @@ async function delEmp(id){const VV=DB.visitas.filter(v=>v.empresaId===id),P=DB.p
   await guard(async()=>{for(const x of X)await del('acciones',x.id);for(const m of M)await del('mediciones',m.id);for(const p of P)await del('puestos',p.id);for(const v of VV)await del('visitas',v.id);await del('empresas',id)},'Empresa eliminada');go('empresas')}
 
 /* --- visita (código que agrupa las evaluaciones de un trabajo en la empresa) --- */
-function visDialog(v0,eid){const isNew=!v0?.id;const v={id:'v'+uid(),empresaId:eid||'',fecha:today(),motivo:MOTIVOS[1],estado:'abierta',tecnico:A().responsable,...(v0||{})};if(isNew&&!v.codigo)v.codigo=visCod(v.fecha.slice(0,4));
+function visDialog(v0,eid){const isNew=!v0?.id;const v={id:'v'+uid(),empresaId:eid||'',tipo:'ilum',fecha:today(),motivo:MOTIVOS[1],estado:'abierta',tecnico:A().responsable,...(v0||{})};if(isNew&&!v.codigo)v.codigo=visCod(v.tipo,v.fecha.slice(0,4));const conMed=medsV(v.id).length>0;
   if(!DB.empresas.length){toast('Primero registra una empresa');empDialog();return}
   const emps=DB.empresas.slice().sort((a,b)=>a.nombre.localeCompare(b.nombre)).filter(e=>isNew||e.id===v.empresaId);
-  modal({title:isNew?'Nueva visita':'Editar visita '+v.codigo,body:`<div class="g g2">
+  modal({title:isNew?'Nuevo código de evaluación':'Editar código '+v.codigo,body:`<div><label style="margin-bottom:6px">Tipo de evaluación *</label><div class="tsel" role="radiogroup">${TK.map(t=>`<label style="--tc:${TIPOS[t].c}"><input type="radio" name="vtipo" value="${t}"${v.tipo===t?' checked':''}${conMed&&v.tipo!==t?' disabled':''}><svg><use href="#${TIPOS[t].ic}"/></svg>${TIPOS[t].n} <small class="mut">${PRE[t]}</small></label>`).join('')}</div></div><div class="g g2">
     <label class="span2">Empresa *<select name="empresaId" required><option value="">Elegir…</option>${opts(emps.map(e=>[e.id,e.nombre]),v.empresaId)}</select></label>
-    <label>Código de visita *<input name="codigo" required value="${esc(v.codigo)}"></label>
-    <label>Fecha de la visita<input type="date" name="fecha" value="${esc(v.fecha)}"></label>
+    <label>Código *<input name="codigo" required value="${esc(v.codigo)}"></label>
+    <label>Fecha<input type="date" name="fecha" value="${esc(v.fecha)}"></label>
     <label>Motivo<select name="motivo">${opts(MOTIVOS.map(x=>[x,x]),v.motivo)}</select></label>
     <label>Técnico responsable<input name="tecnico" value="${esc(v.tecnico)}"></label>
     <label>Estado<select name="estado">${opts([['abierta','En curso'],['cerrada','Cerrada']],v.estado)}</select></label><span></span>
     <label class="span2">Observaciones<textarea name="obs">${esc(v.obs)}</textarea></label></div>
-    <p class="note" style="margin:0">Todas las evaluaciones que registres en esta visita llevarán este código, aunque se hagan en días distintos. El informe de la visita se genera con un clic.</p>`,
+    <p class="note" style="margin:0">Todas las evaluaciones de este tipo que registres con este código quedan juntas, aunque se hagan en días distintos. El informe del código se genera con un clic.</p>`,
     extra:isNew?'':'<button type="button" class="danger" data-del>Eliminar</button>',
-    onOpen:(f,d)=>{const b=$('[data-del]',f);if(b)b.onclick=async()=>{const M=medsV(v.id);if(!confirm(`¿Eliminar la visita ${v.codigo}${M.length?` y sus ${M.length} evaluaciones`:''}? No se puede deshacer.`))return;
-        await guard(async()=>{for(const m of M)await del('mediciones',m.id);await del('visitas',v.id)},'Visita eliminada');d.close();go('empresa/'+v.empresaId)};
-      if(isNew)f.elements.fecha.onchange=()=>{const y=f.elements.fecha.value.slice(0,4);if(/^VIS-\d{4}-/.test(f.elements.codigo.value)&&y)f.elements.codigo.value=visCod(y)}},
-    save:async f=>{for(const k of ['empresaId','codigo','fecha','motivo','tecnico','estado','obs'])v[k]=val(f,k);
-      if(DB.visitas.some(x=>x.id!==v.id&&(x.codigo||'').toLowerCase()===v.codigo.toLowerCase())){toast('Ya existe una visita con el código '+v.codigo);f.elements.codigo.focus();return false}
-      await guard(()=>save('visitas',v),isNew?'Visita '+v.codigo+' creada':'Cambios guardados');if(isNew)go('visita/'+v.id);else render()}})}
+    onOpen:(f,d)=>{const b=$('[data-del]',f);if(b)b.onclick=async()=>{const M=medsV(v.id);if(!confirm(`¿Eliminar el código ${v.codigo}${M.length?` y sus ${M.length} evaluaciones`:''}? No se puede deshacer.`))return;
+        await guard(async()=>{for(const m of M)await del('mediciones',m.id);await del('visitas',v.id)},'Código eliminado');d.close();go('empresa/'+v.empresaId)};
+      const rc=()=>{const t=(f.querySelector('input[name=vtipo]:checked')||{}).value,y=(f.elements.fecha.value||today()).slice(0,4);if(isNew&&/^[A-Z]+-\d{4}-\d+$/.test(f.elements.codigo.value))f.elements.codigo.value=visCod(t,y)};
+      f.elements.fecha.onchange=rc;for(const r of $$('input[name=vtipo]',f))r.onchange=rc},
+    save:async f=>{for(const k of ['empresaId','codigo','fecha','motivo','tecnico','estado','obs'])v[k]=val(f,k);v.tipo=(f.querySelector('input[name=vtipo]:checked')||{}).value||v.tipo;
+      if(DB.visitas.some(x=>x.id!==v.id&&(x.codigo||'').toLowerCase()===v.codigo.toLowerCase())){toast('Ya existe el código '+v.codigo);f.elements.codigo.focus();return false}
+      await guard(()=>save('visitas',v),isNew?'Código '+v.codigo+' creado':'Cambios guardados');if(isNew)go('visita/'+v.id);else render()}})}
 
 /* --- puesto o área --- */
 function pueDialog(p0,eid){const isNew=!p0;const p={id:'u'+uid(),empresaId:eid,...(p0||{})};
@@ -565,17 +568,17 @@ function medDialog(m0={}){
   if(!DB.empresas.length){toast('Primero registra una empresa');empDialog();return}
   const a=A(),isNew=!m0.id;const m={id:'m'+uid(),fecha:today(),tipo:'ilum',tecnico:a.responsable,datos:{},...m0};
   if(!m.empresaId&&m.puestoId)m.empresaId=PUE(m.puestoId)?.empresaId;
-  const fijoV=isNew&&!!VIS(m.visitaId);if(fijoV)m.empresaId=VIS(m.visitaId).empresaId;
+  const fijoV=isNew&&!!VIS(m.visitaId);if(fijoV){m.empresaId=VIS(m.visitaId).empresaId;if(VIS(m.visitaId).tipo)m.tipo=VIS(m.visitaId).tipo}const tFijo=!!(VIS(m.visitaId)?.tipo);
   const emps=DB.empresas.slice().sort((x,y)=>x.nombre.localeCompare(y.nombre)).filter(e=>!fijoV||e.id===m.empresaId);let again=false,proxT=!!(m.proxima&&!isNew);const fijo=isNew&&!!PUE(m.puestoId);
   modal({title:isNew?'Nueva evaluación':'Evaluación',wide:true,saveLabel:isNew?'Guardar evaluación':'Guardar cambios',
     extra:isNew?'<button type="button" data-again>Guardar y evaluar el siguiente puesto</button>':'<button type="button" class="danger" data-del>Eliminar</button><button type="button" data-acc>Crear acción</button>',
     body:`${fijo?`<div class="note" style="font-size:14px;color:var(--ink)"><b>${esc(empN(m.empresaId))}</b><br>${esc(pueN(m.puestoId))}</div>`:''}
-    <div class="g g2"><label${fijoV?' hidden':''}>Visita (código) *<select name="visitaId"></select></label>${fijoV?`<div class="note span2" style="font-size:14px;color:var(--ink)">Visita <b>${esc(VIS(m.visitaId).codigo)}</b> · ${esc(empN(m.empresaId))}</div>`:''}</div><div class="g g2"${fijo?' hidden':''}>
+    <div class="g g2"><label${fijoV?' hidden':''}>Código *<select name="visitaId"></select></label>${fijoV?`<div class="note span2" style="font-size:14px;color:var(--ink)">Código <b>${esc(VIS(m.visitaId).codigo)}</b> · ${esc(visTipo(VIS(m.visitaId)))} · ${esc(empN(m.empresaId))}</div>`:''}</div><div class="g g2"${fijo?' hidden':''}>
       <label>Empresa *<select name="empresaId" required><option value="">Elegir…</option>${opts(emps.map(e=>[e.id,e.nombre]),m.empresaId)}</select></label>
       <label>Puesto o área *<select name="puestoId" required></select></label>
       <label id="nPueA" hidden>Área nueva<input name="newArea" placeholder="Ej.: Producción"></label>
       <label id="nPueN" hidden>Puesto nuevo *<input name="newPuesto" placeholder="Ej.: Operador de envasadora"></label></div>
-    <div><label style="margin-bottom:6px">Tipo de medición</label><div class="tsel" role="radiogroup">${TK.map(t=>`<label style="--tc:${TIPOS[t].c}"><input type="radio" name="tipo" value="${t}"${m.tipo===t?' checked':''}><svg><use href="#${TIPOS[t].ic}"/></svg>${TIPOS[t].n}</label>`).join('')}</div></div>
+    <div${fijoV&&tFijo?' hidden':''}><label style="margin-bottom:6px">Tipo de evaluación</label><div class="tsel" role="radiogroup">${TK.map(t=>`<label style="--tc:${TIPOS[t].c}"><input type="radio" name="tipo" value="${t}"${m.tipo===t?' checked':''}><svg><use href="#${TIPOS[t].ic}"/></svg>${TIPOS[t].n}</label>`).join('')}</div></div>
     <div class="g g4"><label>Fecha *<input type="date" name="fecha" required value="${esc(m.fecha)}"></label><label>Hora<input type="time" name="hora" value="${esc(m.hora)}"></label>
       <label class="span2">Equipo usado<select name="equipoId"></select></label></div>
     <div id="eqW"></div>
@@ -590,8 +593,8 @@ function medDialog(m0={}){
       const tipo=()=>(f.querySelector('input[name=tipo]:checked')||{}).value||'ilum';
       const fillP=()=>{const L=puestosDe(E.empresaId.value);E.puestoId.innerHTML=(L.length?'<option value="">Elegir…</option>':'')+opts(L.map(p=>[p.id,pueN(p.id)]),m.puestoId)+(E.empresaId.value?'<option value="__new">+ Agregar puesto nuevo…</option>':'');if(!L.length&&E.empresaId.value)E.puestoId.value='__new';newP()};
       const newP=()=>{const n=E.puestoId.value==='__new';$('#nPueA',f).hidden=!n;$('#nPueN',f).hidden=!n;E.newPuesto.required=n};
-      const fillV=()=>{const eid=E.empresaId.value,L=visDe(eid).filter(v=>v.estado!=='cerrada'||v.id===m.visitaId);
-        E.visitaId.innerHTML=(!isNew&&!m.visitaId?'<option value="">Sin visita</option>':'')+opts(L.map(v=>[v.id,v.codigo+' · '+fmtD(v.fecha)+(v.estado==='cerrada'?' (cerrada)':'')]),m.visitaId||L[0]?.id)+(eid?`<option value="__new">+ Nueva visita (${visCod((E.fecha.value||today()).slice(0,4))})</option>`:'');if(!L.length&&eid&&isNew)E.visitaId.value='__new'};
+      const fillV=()=>{if(fijoV)return;const eid=E.empresaId.value,t=tipo(),L=visDe(eid).filter(v=>(v.estado!=='cerrada'||v.id===m.visitaId)&&(!v.tipo||v.tipo===t)),keep=L.some(v=>v.id===m.visitaId)?m.visitaId:L[0]?.id;
+        E.visitaId.innerHTML=(!isNew&&!m.visitaId?'<option value="">Sin código</option>':'')+opts(L.map(v=>[v.id,v.codigo+' · '+fmtD(v.fecha)+(v.estado==='cerrada'?' (cerrado)':'')]),keep)+(eid?`<option value="__new">+ Código nuevo (${visCod(t,(E.fecha.value||today()).slice(0,4))})</option>`:'');if(!L.length&&eid&&isNew)E.visitaId.value='__new'};
       const fillE=()=>{const t=tipo(),L=DB.equipos.slice().sort((x,y)=>(y.tipo===t)-(x.tipo===t));E.equipoId.innerHTML='<option value="">Sin especificar</option>'+opts(L.map(q=>[q.id,eqNom(q)+(q.tipo!==t?' ('+TIPOS[q.tipo]?.n+')':'')]),m.equipoId||(isNew?L.find(q=>q.tipo===t)?.id:''));eqW()};
       const eqW=()=>{const q=EQU(E.equipoId.value),fe=E.fecha.value||today();$('#eqW',f).innerHTML=q&&q.vence&&q.vence<fe?`<div class="warn">La calibración de este equipo venció el ${esc(fmtD(q.vence))}. El informe mostrará esa fecha.</div>`:''};
       const prox=()=>{if(!proxT&&E.fecha.value)E.proxima.value=addMo(E.fecha.value,num(a.frec[tipo()])||12)};
@@ -599,7 +602,7 @@ function medDialog(m0={}){
         const bad=r&&(r.nivel==='no'||r.nivel==='alerta');$('#accL',f).hidden=!(isNew&&bad);if(isNew&&r&&r.nivel==='no'&&!E.crearAcc.dataset.t)E.crearAcc.checked=true;E.recom.placeholder=bad?SUG[t]:''};
       const setT=t=>{const dd=t===m.tipo?m.datos||{}:t==='ilum'&&m.datos?.tarea?m.datos:{};$('#tf',f).innerHTML=tipoFields(t,dd);$('#tfL',f).textContent='Datos medidos: '+TIPOS[t].n;$('#tfH',f).textContent=HINT[t];
         if(t==='ilum'){E.tarea.onchange=()=>{const x=a.tareas.find(y=>y[0]===E.tarea.value);if(x)E.req.value=x[1];$('#tOtraL',f).hidden=E.tarea.value!=='__otra';upd()}}
-        fillE();prox();upd()};
+        fillE();fillV();prox();upd()};
       fillP();fillV();setT(m.tipo);
       E.empresaId.onchange=()=>{m.puestoId='';m.visitaId='';fillP();fillV()};E.puestoId.onchange=newP;E.equipoId.onchange=eqW;
       E.fecha.onchange=()=>{prox();eqW()};E.proxima.oninput=()=>{proxT=true};E.crearAcc.onchange=()=>{E.crearAcc.dataset.t='1'};
@@ -616,11 +619,11 @@ function medDialog(m0={}){
       if(!r){toast(t==='fuego'?'Ingresa la superficie y al menos un material':'Ingresa los valores medidos');(f.querySelector('#tf input,#tf textarea'))?.focus();again=false;return false}
       const eid=val(f,'empresaId');let pid=val(f,'puestoId');
       if(pid==='__new'){const p={id:'u'+uid(),empresaId:eid,area:val(f,'newArea'),nombre:val(f,'newPuesto'),jornada:'8'};await guard(()=>save('puestos',p));pid=p.id}
-      let vid=val(f,'visitaId');if(vid==='__new'){const fe=val(f,'fecha')||today(),v={id:'v'+uid(),codigo:visCod(fe.slice(0,4)),empresaId:eid,fecha:fe,motivo:MOTIVOS[1],estado:'abierta',tecnico:val(f,'tecnico')};await guard(()=>save('visitas',v));vid=v.id;toast('Visita '+v.codigo+' creada')}
+      let vid=fijoV?m.visitaId:val(f,'visitaId');if(vid==='__new'){const fe=val(f,'fecha')||today(),v={id:'v'+uid(),tipo:t,codigo:visCod(t,fe.slice(0,4)),empresaId:eid,fecha:fe,motivo:MOTIVOS[1],estado:'abierta',tecnico:val(f,'tecnico')};await guard(()=>save('visitas',v));vid=v.id;toast('Código '+v.codigo+' creado')}
       dd.ref=keep||refOf(t);
       Object.assign(m,{empresaId:eid,puestoId:pid,visitaId:vid,tipo:t,fecha:val(f,'fecha'),hora:val(f,'hora'),equipoId:val(f,'equipoId'),tecnico:val(f,'tecnico'),ubic:val(f,'ubic'),datos:dd,
         res:{main:r.main,txt:r.txt,lim:r.lim,limV:r.limV,nivel:r.nivel},obs:val(f,'obs'),recom:val(f,'recom'),proxima:val(f,'proxima')});
-      await guard(()=>save('mediciones',m),isNew?'Medición guardada: '+r.txt+' · '+nivTxt(t,r.nivel):'Cambios guardados');
+      await guard(()=>save('mediciones',m),isNew?'Evaluación guardada: '+r.txt+' · '+nivTxt(t,r.nivel):'Cambios guardados');
       if(isNew&&f.elements.crearAcc.checked&&!$('#accL',f).hidden)await guard(()=>save('acciones',{id:'a'+uid(),empresaId:eid,puestoId:pid,medicionId:m.id,desc:m.recom||('Corregir '+tNom(m).toLowerCase()+': '+r.msg),estado:'pendiente',creado:today(),limite:addD(today(),30)}));
       render();
       if(again){const L=puestosDe(eid),i=L.findIndex(p=>p.id===pid),nx=L[i+1];
@@ -631,7 +634,7 @@ function medDialog(m0={}){
 const kpi=(l,v,s='')=>`<div class="kpi"><span>${l}</span><b>${v}</b><small>${s}</small></div>`;
 const medLi=m=>`<div class="li click" tabindex="0" role="button" data-act="med" data-id="${m.id}"><div class="who"><b>${esc(empN(m.empresaId))}</b><small>${esc(pueN(m.puestoId))} · ${esc(fmtD(m.fecha))}</small></div>${tb(m.tipo)}<b class="n">${esc(m.res?.txt||'')}</b>${pillM(m)}</div>`;
 function medTable(L,emp=true,max=300,vis=true){if(!L.length)return '<div class="empty">No hay mediciones con estos filtros.</div>';
-  return `<div class="tw"><table><thead><tr>${vis?'<th>Visita</th>':''}<th>Fecha</th>${emp?'<th>Empresa</th>':''}<th>Puesto o área</th><th>Tipo</th><th class="n">Resultado</th><th class="hm">Referencia</th><th>Evaluación</th></tr></thead><tbody>${L.slice(0,max).map(m=>`<tr class="click" tabindex="0" data-act="med" data-id="${m.id}">${vis?`<td style="white-space:nowrap">${m.visitaId?`<a href="#visita/${m.visitaId}">${esc(visCodN(m.visitaId))}</a>`:'<span class="mut">—</span>'}</td>`:''}<td>${esc(fmtD(m.fecha))}</td>${emp?`<td>${esc(empN(m.empresaId))}</td>`:''}<td>${esc(pueN(m.puestoId))}</td><td>${m.tipo==='otro'?`<span class="tb" style="--tc:${TIPOS.otro.c}"><svg><use href="#i-other"/></svg>${esc(tNom(m))}</span>`:tb(m.tipo)}</td><td class="n"><b>${esc(m.res?.txt||'')}</b></td><td class="hm small mut">${esc(m.res?.lim||'')}</td><td>${pillM(m)}</td></tr>`).join('')}</tbody></table></div>${L.length>max?`<p class="mut small">Se muestran ${max} de ${L.length}. Usa los filtros para acotar.</p>`:''}`}
+  return `<div class="tw"><table><thead><tr>${vis?'<th>Código</th>':''}<th>Fecha</th>${emp?'<th>Empresa</th>':''}<th>Puesto o área</th><th>Tipo</th><th class="n">Resultado</th><th class="hm">Referencia</th><th>Evaluación</th></tr></thead><tbody>${L.slice(0,max).map(m=>`<tr class="click" tabindex="0" data-act="med" data-id="${m.id}">${vis?`<td style="white-space:nowrap">${m.visitaId?`<a href="#visita/${m.visitaId}">${esc(visCodN(m.visitaId))}</a>`:'<span class="mut">—</span>'}</td>`:''}<td>${esc(fmtD(m.fecha))}</td>${emp?`<td>${esc(empN(m.empresaId))}</td>`:''}<td>${esc(pueN(m.puestoId))}</td><td>${m.tipo==='otro'?`<span class="tb" style="--tc:${TIPOS.otro.c}"><svg><use href="#i-other"/></svg>${esc(tNom(m))}</span>`:tb(m.tipo)}</td><td class="n"><b>${esc(m.res?.txt||'')}</b></td><td class="hm small mut">${esc(m.res?.lim||'')}</td><td>${pillM(m)}</td></tr>`).join('')}</tbody></table></div>${L.length>max?`<p class="mut small">Se muestran ${max} de ${L.length}. Usa los filtros para acotar.</p>`:''}`}
 function accTable(L,emp=true){if(!L.length)return '<div class="empty">No hay acciones con estos filtros.</div>';
   return `<div class="tw"><table><thead><tr>${emp?'<th>Empresa</th>':''}<th>Puesto</th><th>Acción</th><th class="hm">Responsable</th><th>Límite</th><th>Estado</th><th></th></tr></thead><tbody>${L.map(x=>`<tr class="click" tabindex="0" data-act="acc" data-id="${x.id}">${emp?`<td>${esc(empN(x.empresaId))}</td>`:''}<td>${x.puestoId?esc(pueN(x.puestoId)):'<span class="mut">Toda la empresa</span>'}</td><td style="min-width:200px">${esc(x.desc)}</td><td class="hm">${esc(x.resp||'—')}</td><td style="white-space:nowrap">${x.limite?esc(fmtD(x.limite))+(x.estado!=='hecha'?`<br><small class="mut">${esc(cuando(x.limite))}</small>`:''):'—'}</td><td>${pillA(x)}</td><td>${x.estado!=='hecha'?`<button class="sm" data-act="acc-done" data-id="${x.id}">Realizada</button>`:''}</td></tr>`).join('')}</tbody></table></div>`}
 const statusPills=pid=>{const L=actuales(DB.mediciones.filter(m=>m.puestoId===pid));if(!L.length)return '<span class="mut small">Sin mediciones</span>';
@@ -652,26 +655,27 @@ function trendSVG(L){const P=L.filter(m=>m.res&&isFinite(m.res.main));if(P.lengt
   return `<svg class="trend" viewBox="0 0 ${W} ${H}" role="img" aria-label="Evolución de ${esc(tNom(P[0]))}: de ${esc(P[0].res.txt)} a ${esc(P[P.length-1].res.txt)}">${g}${ref}${line}${pts}${xl}</svg>`}
 
 /* ================= vista: visitas ================= */
-const visRow=(v,emp=true)=>{const M=medsV(v.id),no=M.filter(m=>m.res?.nivel==='no').length;return `<tr class="click" tabindex="0" data-act="vis-open" data-id="${v.id}"><td style="white-space:nowrap"><b>${esc(v.codigo)}</b></td>${emp?`<td>${esc(empN(v.empresaId))}</td>`:''}<td style="white-space:nowrap">${esc(visRango(v))}</td><td class="hm">${esc(v.motivo||'')}</td><td class="n">${M.length}</td><td class="n">${no?`<b style="color:var(--red)">${no}</b>`:'0'}</td><td>${pillV(v)}</td><td><button class="sm" data-act="inf-vis" data-id="${v.id}"${M.length?'':' disabled'}>Informe</button></td></tr>`};
-const visTable=(L,emp=true)=>L.length?`<div class="tw"><table><thead><tr><th>Código</th>${emp?'<th>Empresa</th>':''}<th>Fechas</th><th class="hm">Motivo</th><th class="n">Evaluaciones</th><th class="n">No cumplen</th><th>Estado</th><th></th></tr></thead><tbody>${L.map(v=>visRow(v,emp)).join('')}</tbody></table></div>`:'<div class="empty">No hay visitas registradas.</div>';
-const vf={emp:'',anio:''};
+const visRow=(v,emp=true)=>{const M=medsV(v.id),no=M.filter(m=>m.res?.nivel==='no').length;return `<tr class="click" tabindex="0" data-act="vis-open" data-id="${v.id}"><td style="white-space:nowrap"><b>${esc(v.codigo)}</b></td><td>${v.tipo?tb(v.tipo):'<span class="mut">Varios</span>'}</td>${emp?`<td>${esc(empN(v.empresaId))}</td>`:''}<td style="white-space:nowrap">${esc(visRango(v))}</td><td class="n">${M.length}</td><td class="n">${no?`<b style="color:var(--red)">${no}</b>`:'0'}</td><td>${pillV(v)}</td><td><button class="sm" data-act="inf-vis" data-id="${v.id}"${M.length?'':' disabled'}>Informe</button></td></tr>`};
+const visTable=(L,emp=true)=>L.length?`<div class="tw"><table><thead><tr><th>Código</th><th>Tipo</th>${emp?'<th>Empresa</th>':''}<th>Fechas</th><th class="n">Evaluaciones</th><th class="n">No cumplen</th><th>Estado</th><th></th></tr></thead><tbody>${L.map(v=>visRow(v,emp)).join('')}</tbody></table></div>`:'<div class="empty">No hay códigos registrados.</div>';
+const vf={emp:'',anio:'',tipo:''};
 V.visitas=()=>{const ys=[...new Set(DB.visitas.map(v=>(v.fecha||'').slice(0,4)).filter(Boolean))].sort().reverse();
-  const L=DB.visitas.filter(v=>(!vf.emp||v.empresaId===vf.emp)&&(!vf.anio||(v.fecha||'').startsWith(vf.anio))).sort((a,b)=>(b.fecha||'').localeCompare(a.fecha||'')||(b.codigo||'').localeCompare(a.codigo||''));
-  return `<div class="head"><div><h1>Visitas</h1><p>Cada visita a una empresa tiene un código. Sus evaluaciones y su informe quedan juntos.</p></div><span class="sp"></span><button class="pri" data-act="vis-new">Nueva visita</button></div>
+  const L=DB.visitas.filter(v=>(!vf.tipo||v.tipo===vf.tipo)&&(!vf.emp||v.empresaId===vf.emp)&&(!vf.anio||(v.fecha||'').startsWith(vf.anio))).sort((a,b)=>(b.fecha||'').localeCompare(a.fecha||'')||(b.codigo||'').localeCompare(a.codigo||''));
+  return `<div class="head"><div><h1>Códigos de evaluación</h1><p>Cada código agrupa las evaluaciones de un tipo en una empresa (ILU iluminación, RUI ruido, VIB vibración, CF carga de fuego, OTR otras). Sus evaluaciones y su informe quedan juntos.</p></div><span class="sp"></span><button class="pri" data-act="vis-new">Nuevo código</button></div>
   <div class="filters"><select id="vfEmp" aria-label="Empresa"><option value="">Todas las empresas</option>${opts(DB.empresas.slice().sort((a,b)=>a.nombre.localeCompare(b.nombre)).map(e=>[e.id,e.nombre]),vf.emp)}</select><select id="vfAnio" aria-label="Año"><option value="">Todos los años</option>${opts(ys.map(y=>[y,y]),vf.anio)}</select></div>
+  <div class="filters"><div class="chips"><button data-act="vf-tipo" data-v="" aria-pressed="${!vf.tipo}">Todos los tipos</button>${TK.map(t=>`<button data-act="vf-tipo" data-v="${t}" aria-pressed="${vf.tipo===t}">${PRE[t]} · ${esc(TIPOS[t].n)}</button>`).join('')}</div></div>
   <div class="card">${visTable(L)}</div>`};
 V.visitas.after=()=>{$('#vfEmp').onchange=e=>{vf.emp=e.target.value;render()};$('#vfAnio').onchange=e=>{vf.anio=e.target.value;render()}};
 let vtipo='';
-V.visita=id=>{const v=VIS(id);if(!v)return '<div class="card empty">Esta visita no existe o fue eliminada. <a href="#visitas">Volver a visitas</a></div>';
+V.visita=id=>{const v=VIS(id);if(!v)return '<div class="card empty">Este código no existe o fue eliminado. <a href="#visitas">Volver a códigos</a></div>';
   const M=medsV(id).sort((a,b)=>TK.indexOf(a.tipo)-TK.indexOf(b.tipo)||pueN(a.puestoId).localeCompare(pueN(b.puestoId))||(a.fecha||'').localeCompare(b.fecha||''));
   if(vtipo&&!M.some(m=>m.tipo===vtipo))vtipo='';const L=M.filter(m=>!vtipo||m.tipo===vtipo),cnt=t=>M.filter(m=>m.tipo===t).length,nv=k=>M.filter(m=>m.res?.nivel===k).length,dias=new Set(M.map(m=>m.fecha)).size;
   const ch=(t,l)=>`<button data-act="vtipo" data-v="${t}" aria-pressed="${vtipo===t}">${l}</button>`;
   return `<p style="margin:0 0 6px"><a href="#empresa/${v.empresaId}">← ${esc(empN(v.empresaId))}</a></p>
-  <div class="head"><div><p class="mut small" style="margin:0;text-transform:uppercase;letter-spacing:.08em">Visita</p><h1>${esc(v.codigo)}</h1><p>${esc(empN(v.empresaId))} · ${esc(v.motivo||'')} · ${esc(visRango(v))} ${pillV(v)}</p></div><span class="sp"></span>
-    <button data-act="vis-edit" data-id="${id}">Editar visita</button><button class="pri" data-act="inf-vis" data-id="${id}"${M.length?'':' disabled'}>Generar informe de la visita</button></div>
+  <div class="head"><div><p class="mut small" style="margin:0;text-transform:uppercase;letter-spacing:.08em">${esc(visTipo(v))}</p><h1>${esc(v.codigo)}</h1><p>${esc(empN(v.empresaId))} · ${esc(v.motivo||'')} · ${esc(visRango(v))} ${pillV(v)}</p></div><span class="sp"></span>
+    <button data-act="vis-edit" data-id="${id}">Editar</button><button class="pri" data-act="inf-vis" data-id="${id}"${M.length?'':' disabled'}>Generar informe ${esc(v.codigo)}</button></div>
   <div class="kpis">${kpi('Evaluaciones',M.length,dias>1?'en '+dias+' días distintos':dias?'en 1 día':'')}${kpi('Cumplen',nv('ok'))}${kpi('Requieren atención',nv('alerta'))}${kpi('No cumplen',nv('no'))}</div>
-  <div class="card" style="margin-bottom:16px"><h2>Agregar evaluación a esta visita</h2><div class="tsel">${TK.map(t=>`<button type="button" class="addev" style="--tc:${TIPOS[t].c}" data-act="med-new" data-vid="${id}" data-tipo="${t}"><svg><use href="#${TIPOS[t].ic}"/></svg>${TIPOS[t].n}</button>`).join('')}</div></div>
-  <div class="card"><h2>Evaluaciones de la visita</h2>${M.length?`<div class="filters"><div class="chips">${ch('','Todas ('+M.length+')')}${TK.filter(cnt).map(t=>ch(t,esc(TIPOS[t].n)+' ('+cnt(t)+')')).join('')}</div></div>${medTable(L,false,300,false)}`:'<div class="empty">Esta visita todavía no tiene evaluaciones. Elige arriba qué vas a evaluar.</div>'}</div>
+  <div class="card" style="margin-bottom:16px"><h2>Agregar evaluación</h2><div class="tsel">${(v.tipo?[v.tipo]:TK).map(t=>`<button type="button" class="addev" style="--tc:${TIPOS[t].c}" data-act="med-new" data-vid="${id}" data-tipo="${t}"><svg><use href="#${TIPOS[t].ic}"/></svg>+ Evaluación de ${TIPOS[t].n.toLowerCase()}</button>`).join('')}</div></div>
+  <div class="card"><h2>Evaluaciones del código ${esc(v.codigo)}</h2>${M.length?`${v.tipo?'':`<div class="filters"><div class="chips">${ch('','Todas ('+M.length+')')}${TK.filter(cnt).map(t=>ch(t,esc(TIPOS[t].n)+' ('+cnt(t)+')')).join('')}</div></div>`}${medTable(L,false,300,false)}`:'<div class="empty">Este código todavía no tiene evaluaciones. Pulsa arriba para agregar la primera.</div>'}</div>
   ${v.obs?`<div class="card" style="margin-top:16px"><h2>Observaciones</h2><p style="margin:0">${esc(v.obs)}</p></div>`:''}`};
 
 /* ================= vista: inicio ================= */
@@ -679,10 +683,10 @@ V.inicio=()=>{const t=today(),mes=t.slice(0,7),act=actuales(),malos=act.filter(m
   const accP=DB.acciones.filter(x=>x.estado!=='hecha'),accV=accP.filter(accVenc);
   const rem=act.filter(m=>m.proxima&&diasA(m.proxima)<=45).sort((x,y)=>x.proxima.localeCompare(y.proxima));
   const eqs=DB.equipos.filter(q=>q.vence&&diasA(q.vence)<=60).sort((x,y)=>x.vence.localeCompare(y.vence));
-  const head=`<div class="head"><div><h1>Inicio</h1><p>${esc(fmtD(t,{weekday:'long',day:'numeric',month:'long',year:'numeric'}))}</p></div><span class="sp"></span><button data-act="emp-new">Nueva empresa</button><button class="pri" data-act="vis-new">Nueva visita</button></div>`;
-  if(!DB.empresas.length)return head+`<div class="card welcome"><h2>Así se usa</h2><ol><li><b>Registra una empresa</b> cliente (razón social, NIT, contacto).</li><li>Crea una <b>visita</b>: el sistema le da un código (ej. VIS-2026-001).</li><li>Dentro de la visita registra las <b>evaluaciones</b>: iluminación, ruido, vibración, carga de fuego u otras. El sistema calcula y evalúa solo.</li><li>Pulsa <b>Generar informe de la visita</b> y entrégalo a la empresa.</li></ol><div class="row" style="margin-top:14px"><button class="pri" data-act="emp-new">Registrar la primera empresa</button><a class="btn" href="#ajustes">Revisar los valores de referencia</a></div></div>`;
-  return head+`<div class="kpis">${kpi('Empresas',DB.empresas.length,DB.puestos.length+' puestos o áreas')}${kpi('Visitas en curso',DB.visitas.filter(v=>v.estado!=='cerrada').length,DB.visitas.length+' visitas · '+DB.mediciones.length+' evaluaciones')}${kpi('No cumplen hoy',malos.length,'de '+act.length+' puntos evaluados')}${kpi('Acciones pendientes',accP.length,accV.length?`<span style="color:var(--red)">${accV.length} vencidas</span>`:'ninguna vencida')}</div>
-  <div class="card" style="margin-bottom:16px"><div class="secth"><h2>Visitas recientes</h2><span class="sp"></span><a href="#visitas">Ver todas</a></div>${visTable(DB.visitas.slice().sort((a,b)=>(b.fecha||'').localeCompare(a.fecha||'')||(b.codigo||'').localeCompare(a.codigo||'')).slice(0,6))}</div>
+  const head=`<div class="head"><div><h1>Inicio</h1><p>${esc(fmtD(t,{weekday:'long',day:'numeric',month:'long',year:'numeric'}))}</p></div><span class="sp"></span><button data-act="emp-new">Nueva empresa</button><button class="pri" data-act="vis-new">Nuevo código</button></div>`;
+  if(!DB.empresas.length)return head+`<div class="card welcome"><h2>Así se usa</h2><ol><li><b>Registra una empresa</b> cliente (razón social, NIT, contacto).</li><li>Crea un <b>código</b> por tipo de evaluación: el sistema lo numera solo (ILU-2026-001, RUI-2026-001, CF-2026-001…).</li><li>Dentro del código registra las <b>evaluaciones</b> de cada puesto, aunque sean en días distintos. El sistema calcula y evalúa solo.</li><li>Pulsa <b>Generar informe</b> y entrégalo a la empresa.</li></ol><div class="row" style="margin-top:14px"><button class="pri" data-act="emp-new">Registrar la primera empresa</button><a class="btn" href="#ajustes">Revisar los valores de referencia</a></div></div>`;
+  return head+`<div class="kpis">${kpi('Empresas',DB.empresas.length,DB.puestos.length+' puestos o áreas')}${kpi('Códigos en curso',DB.visitas.filter(v=>v.estado!=='cerrada').length,DB.visitas.length+' códigos · '+DB.mediciones.length+' evaluaciones')}${kpi('No cumplen hoy',malos.length,'de '+act.length+' puntos evaluados')}${kpi('Acciones pendientes',accP.length,accV.length?`<span style="color:var(--red)">${accV.length} vencidas</span>`:'ninguna vencida')}</div>
+  <div class="card" style="margin-bottom:16px"><div class="secth"><h2>Códigos recientes</h2><span class="sp"></span><a href="#visitas">Ver todas</a></div>${visTable(DB.visitas.slice().sort((a,b)=>(b.fecha||'').localeCompare(a.fecha||'')||(b.codigo||'').localeCompare(a.codigo||'')).slice(0,6))}</div>
   <div class="two"><div class="cards">
     <div class="card"><h2>Requieren atención</h2>${malos.length?`<div class="list">${malos.slice(0,8).map(medLi).join('')}</div>${malos.length>8?`<p><a href="#mediciones" data-go-est="no">Ver las ${malos.length}</a></p>`:''}`:'<div class="empty">Ningún puesto incumple en su última medición.</div>'}</div></div>
   <div class="cards"><div class="card"><h2>Remediciones próximas</h2>${rem.length?`<div class="list">${rem.slice(0,8).map(m=>`<div class="li"><div class="who"><b>${esc(empN(m.empresaId))}</b><small>${esc(pueN(m.puestoId))} · ${esc(tNom(m))}</small></div><span class="pill ${m.proxima<t?'debe':'part'}"><i></i>${esc(cuando(m.proxima))}</span><button class="sm" data-act="med-new" data-pid="${m.puestoId}" data-tipo="${m.tipo}">Medir</button></div>`).join('')}</div><p><a href="#seguimiento" data-stab="rem">Ver todas</a></p>`:'<div class="empty">Nada para los próximos 45 días.</div>'}</div>
@@ -706,7 +710,7 @@ V.empresa=id=>{const e=EMP(id);if(!e)return '<div class="card empty">Esta empres
   const P=puestosDe(id),M=DB.mediciones.filter(m=>m.empresaId===id).sort(ordM),act=actuales(M),bad=act.filter(m=>m.res?.nivel==='no').length,X=DB.acciones.filter(x=>x.empresaId===id).sort((a,b)=>(a.estado==='hecha')-(b.estado==='hecha')||(a.limite||'').localeCompare(b.limite||'')),ap=X.filter(x=>x.estado!=='hecha');
   const tab=(k,l)=>`<button role="tab" aria-selected="${etab===k}" data-act="etab" data-t="${k}">${l}</button>`;
   let body='';
-  if(etab==='visitas')body=`<div class="row" style="margin-bottom:10px"><span class="sp"></span><button class="sm pri" data-act="vis-new" data-eid="${id}">Nueva visita</button></div>${visTable(visDe(id),false)}`;
+  if(etab==='visitas')body=`<div class="row" style="margin-bottom:10px"><span class="sp"></span><button class="sm pri" data-act="vis-new" data-eid="${id}">Nuevo código</button></div>${visTable(visDe(id),false)}`;
   if(etab==='puestos')body=P.length?`<div class="tw"><table><thead><tr><th>Área</th><th>Puesto o sector</th><th class="n hm">Trab.</th><th>Evaluaciones (última de cada tipo)</th><th class="hm">Última</th><th></th></tr></thead><tbody>${P.map(p=>{const u=M.find(m=>m.puestoId===p.id);return `<tr class="click" tabindex="0" data-act="pue-open" data-id="${p.id}"><td>${esc(p.area||'—')}</td><td><b>${esc(p.nombre)}</b></td><td class="n hm">${esc(p.trab||'')}</td><td>${statusPills(p.id)}</td><td class="hm">${u?esc(fmtD(u.fecha)):'—'}</td><td><button class="sm pri" data-act="med-new" data-pid="${p.id}">+ Evaluación</button></td></tr>`}).join('')}</tbody></table></div><p class="mut small" style="margin:10px 0 0">Toca un puesto para ver su historial, o «+ Evaluación» para registrar una nueva.</p>`:'<div class="empty">Esta empresa todavía no tiene puestos. Agrega los puestos o áreas que vas a evaluar.<br><br><button class="pri" data-act="pue-new" data-eid="'+id+'">Agregar puesto</button></div>';
   const yrs=yrsOf(M);if(eanio&&!yrs.includes(eanio))eanio='';
   if(etab==='med'){const Ly=M.filter(m=>!eanio||(m.fecha||'').startsWith(eanio)),Lt=Ly.filter(m=>!etipo||m.tipo===etipo),cnt=t=>Ly.filter(m=>m.tipo===t).length,nv=k=>Lt.filter(m=>m.res?.nivel===k).length;
@@ -720,9 +724,9 @@ V.empresa=id=>{const e=EMP(id);if(!e)return '<div class="card empty">Esta empres
   if(etab==='acc')body=`<div class="row" style="margin-bottom:10px"><span class="sp"></span><button class="sm" data-act="acc-new" data-eid="${id}">Nueva acción</button></div>`+accTable(X,false);
   if(etab==='datos')body=`<dl class="dat">${[['Razón social',e.nombre],['NIT',e.nit],['Rubro',e.rubro],['Trabajadores',e.trab],['Dirección',e.direccion],['Ciudad',e.ciudad],['Contacto',[e.contacto,e.cargo].filter(Boolean).join(' — ')],['Teléfono',e.telefono],['Correo',e.correo],['Notas',e.notas]].map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v||'—')}</dd></div>`).join('')}</dl>`;
   return `<p style="margin:0 0 6px"><a href="#empresas">← Empresas</a></p><div class="head"><div><h1>${esc(e.nombre)}</h1><p>${esc([e.rubro,e.nit&&'NIT '+e.nit,e.ciudad].filter(Boolean).join(' · '))}</p></div><span class="sp"></span>
-    <button data-act="emp-edit" data-id="${id}">Editar</button><button data-act="pue-new" data-eid="${id}">Agregar puesto</button><button class="pri" data-act="vis-new" data-eid="${id}">Nueva visita</button></div>
+    <button data-act="emp-edit" data-id="${id}">Editar</button><button data-act="pue-new" data-eid="${id}">Agregar puesto</button><button class="pri" data-act="vis-new" data-eid="${id}">Nuevo código</button></div>
   <div class="kpis">${kpi('Puestos o áreas',P.length)}${kpi('Evaluaciones',M.length,M[0]?'última: '+esc(fmtD(M[0].fecha)):'')}${kpi('No cumplen hoy',bad,'de '+act.length+' evaluados')}${kpi('Acciones pendientes',ap.length,ap.filter(accVenc).length?`<span style="color:var(--red)">${ap.filter(accVenc).length} vencidas</span>`:'')}</div>
-  <div class="card"><div class="tabs" role="tablist" style="margin-top:0">${tab('visitas','Visitas ('+visDe(id).length+')')}${tab('puestos','Puestos ('+P.length+')')}${tab('med','Evaluaciones por tipo ('+M.length+')')}${tab('anual','Resumen anual')}${tab('acc','Acciones ('+X.length+')')}${tab('datos','Datos')}</div>${body}</div>
+  <div class="card"><div class="tabs" role="tablist" style="margin-top:0">${tab('visitas','Códigos ('+visDe(id).length+')')}${tab('puestos','Puestos ('+P.length+')')}${tab('med','Evaluaciones por tipo ('+M.length+')')}${tab('anual','Resumen anual')}${tab('acc','Acciones ('+X.length+')')}${tab('datos','Datos')}</div>${body}</div>
   <p style="margin-top:18px"><button class="sm danger" data-act="emp-del" data-id="${id}">Eliminar empresa</button></p>`};
 
 V.empresa.after=()=>{const s=$('#eAnio');if(s)s.onchange=()=>{eanio=s.value;render()}};
@@ -795,7 +799,7 @@ V.informes=()=>{const emps=DB.empresas.slice().sort((a,b)=>a.nombre.localeCompar
   return `<div class="head"><div><h1>Informes</h1><p>Informe técnico para entregar a la empresa: se abre listo para imprimir o guardar como PDF.</p></div></div>
   <div class="two"><div class="card"><div class="g g2">
     <label class="span2">Empresa<select id="iEmp">${opts(emps.map(e=>[e.id,e.nombre]),inf.emp)}</select></label>
-    <label class="span2">¿Qué informe?<select id="iAnio"><optgroup label="Por visita">${visDe(inf.emp).map(v=>`<option value="v:${v.id}"${inf.vis===v.id?' selected':''}>Visita ${esc(v.codigo)} · ${esc(visRango(v))} · ${medsV(v.id).length} evaluaciones</option>`).join('')||'<option disabled>Sin visitas</option>'}</optgroup><optgroup label="Anual">${[...new Set([today().slice(0,4),...yrsOf(DB.mediciones.filter(m=>m.empresaId===inf.emp))])].sort().reverse().map(y=>`<option value="y:${y}"${!inf.vis&&inf.anual===y?' selected':''}>Informe anual ${y} (todas las evaluaciones del año)</option>`).join('')}</optgroup><option value=""${!inf.vis&&!inf.anual?' selected':''}>Entre fechas (personalizado)</option></select></label>
+    <label class="span2">¿Qué informe?<select id="iAnio"><optgroup label="Por código">${visDe(inf.emp).map(v=>`<option value="v:${v.id}"${inf.vis===v.id?' selected':''}>${esc(v.codigo)} · ${esc(visTipo(v))} · ${esc(visRango(v))} · ${medsV(v.id).length} evaluaciones</option>`).join('')||'<option disabled>Sin códigos</option>'}</optgroup><optgroup label="Anual">${[...new Set([today().slice(0,4),...yrsOf(DB.mediciones.filter(m=>m.empresaId===inf.emp))])].sort().reverse().map(y=>`<option value="y:${y}"${!inf.vis&&inf.anual===y?' selected':''}>Informe anual ${y} (todas las evaluaciones del año)</option>`).join('')}</optgroup><option value=""${!inf.vis&&!inf.anual?' selected':''}>Entre fechas (personalizado)</option></select></label>
     <label${inf.vis?' hidden':''}>Desde<input type="date" id="iDes" value="${esc(inf.desde)}"></label><label${inf.vis?' hidden':''}>Hasta<input type="date" id="iHas" value="${esc(inf.hasta)}"></label>
     <div class="span2"><label style="margin-bottom:6px">Incluir</label><div class="tsel">${TK.map(t=>`<label style="--tc:${TIPOS[t].c}"><input type="checkbox" name="iT" value="${t}"${inf.tipos.includes(t)?' checked':''}><svg><use href="#${TIPOS[t].ic}"/></svg>${TIPOS[t].n}</label>`).join('')}</div></div>
     <label class="chk span2"${inf.vis?' hidden':''}><input type="checkbox" id="iUlt"${inf.ult?' checked':''}> Solo la última evaluación de cada puesto en el periodo</label>
@@ -834,8 +838,8 @@ async function informe(){const e=EMP(inf.emp),L=infList();if(!e||!L.length){toas
   const ev=m=>`<span class="${cls[m.res?.nivel]||''}">${esc(nivTxt(m.tipo,m.res?.nivel))}</span>`;
   const eqs=[...new Set(L.map(m=>m.equipoId).filter(Boolean))].map(EQU).filter(Boolean);
   let sec=0;const H=t=>`<h2>${++sec}. ${t}</h2>`;
-  let h=`<section class="cover"><div class="band">${esc(a.nombre)}</div><p class="k">Informe técnico${vis?' de visita':inf.anual?' anual':''}</p><h1>${vis?'Visita '+esc(vis.codigo):inf.anual?(inf.tipos.length===1?'Evaluaciones de '+esc(TIPOS[inf.tipos[0]].n.toLowerCase()):'Evaluaciones ocupacionales')+' · gestión '+esc(inf.anual):'Mediciones de higiene industrial'}</h1><p class="sub">${tipos.map(t=>esc(TIPOS[t].n)).join(' · ')}</p><p class="emp">${esc(e.nombre)}</p>
-    <table class="kv"><tr><th>Informe Nº</th><td>${esc(nro)}</td></tr>${vis?`<tr><th>Código de visita</th><td>${esc(vis.codigo)}${vis.motivo?' · '+esc(vis.motivo):''}</td></tr>`:''}<tr><th>Fecha de emisión</th><td>${esc(fmtD(today(),{day:'numeric',month:'long',year:'numeric'}))}</td></tr><tr><th>Evaluaciones realizadas</th><td>${fechas[0]===fechas[fechas.length-1]?esc(fmtD(fechas[0],{day:'numeric',month:'long',year:'numeric'})):'del '+esc(fmtD(fechas[0]))+' al '+esc(fmtD(fechas[fechas.length-1]))}</td></tr><tr><th>Elaborado por</th><td>${esc([a.responsable,a.profesion].filter(Boolean).join(', ')||a.nombre)}</td></tr></table></section>`;
+  let h=`<section class="cover"><div class="band">${esc(a.nombre)}</div><p class="k">Informe técnico${inf.anual&&!vis?' anual':''}</p><h1>${vis?(vis.tipo?'Evaluación de '+esc(TIPOS[vis.tipo].n.toLowerCase()):'Evaluaciones ocupacionales')+' · '+esc(vis.codigo):inf.anual?(inf.tipos.length===1?'Evaluaciones de '+esc(TIPOS[inf.tipos[0]].n.toLowerCase()):'Evaluaciones ocupacionales')+' · gestión '+esc(inf.anual):'Mediciones de higiene industrial'}</h1><p class="sub">${tipos.map(t=>esc(TIPOS[t].n)).join(' · ')}</p><p class="emp">${esc(e.nombre)}</p>
+    <table class="kv"><tr><th>Informe Nº</th><td>${esc(nro)}</td></tr>${vis?`<tr><th>Código</th><td>${esc(vis.codigo)}${vis.motivo?' · '+esc(vis.motivo):''}</td></tr>`:''}<tr><th>Fecha de emisión</th><td>${esc(fmtD(today(),{day:'numeric',month:'long',year:'numeric'}))}</td></tr><tr><th>Evaluaciones realizadas</th><td>${fechas[0]===fechas[fechas.length-1]?esc(fmtD(fechas[0],{day:'numeric',month:'long',year:'numeric'})):'del '+esc(fmtD(fechas[0]))+' al '+esc(fmtD(fechas[fechas.length-1]))}</td></tr><tr><th>Elaborado por</th><td>${esc([a.responsable,a.profesion].filter(Boolean).join(', ')||a.nombre)}</td></tr></table></section>`;
   h+=H('Datos de la empresa')+`<table class="kv">${[['Razón social',e.nombre],['NIT',e.nit],['Actividad',e.rubro],['Dirección',[e.direccion,e.ciudad].filter(Boolean).join(', ')],['Trabajadores',e.trab],['Contacto',[e.contacto,e.cargo].filter(Boolean).join(' — ')]].filter(x=>x[1]).map(([k,v])=>`<tr><th>${k}</th><td>${esc(v)}</td></tr>`).join('')}</table>`;
   h+=H('Objetivo')+`<p>Evaluar ${tipos.map(t=>esc(TIPOS[t].n.toLowerCase())).join(', ').replace(/, ([^,]*)$/,' y $1')} en los puestos y áreas de trabajo de ${esc(e.nombre)}, comparar los resultados con los valores de referencia y recomendar medidas de control.</p>`;
   h+=H('Marco de referencia')+`<p>${esc(a.marco)}</p><ul>${tipos.map(t=>`<li><b>${esc(TIPOS[t].n)}:</b> ${esc(refTxt(t,a))}</li>`).join('')}</ul>`;
@@ -944,12 +948,12 @@ async function demo(){if(DB.empresas.length&&!confirm('Ya hay datos. ¿Agregar e
   const ids={},VK={};let sh=0;
   for(const[e0,P]of E){const e=put('empresas',{id:'e'+uid(),ciudad:'Cochabamba',creado:c0,...e0});
     for(const[area,nombre,trab,M]of P){const p=put('puestos',{id:'u'+uid(),empresaId:e.id,area,nombre,trab:trab?String(trab):'',jornada:'8'});ids[nombre]=p;
-      for(const[f0,sp,recom]of M){const d={...sp.datos,ref:refOf(sp.tipo)},r=calc(sp.tipo,d),vk=e.id+'|'+f0;
-        if(!VK[vk])VK[vk]={id:'v'+uid(),empresaId:e.id,fecha:f0,motivo:f0===c0?MOTIVOS[0]:MOTIVOS[1],estado:f0===c2?'abierta':'cerrada',tecnico:a.responsable||'Técnico de ejemplo'};
+      for(const[f0,sp,recom]of M){const d={...sp.datos,ref:refOf(sp.tipo)},r=calc(sp.tipo,d),vk=e.id+'|'+f0+'|'+sp.tipo;
+        if(!VK[vk])VK[vk]={id:'v'+uid(),empresaId:e.id,tipo:sp.tipo,fecha:f0,motivo:f0===c0?MOTIVOS[0]:MOTIVOS[1],estado:f0===c2?'abierta':'cerrada',tecnico:a.responsable||'Técnico de ejemplo'};
         const fecha=f0===c2?addD(c2,(sh++)%3):f0;
         put('mediciones',{id:'m'+uid(),empresaId:e.id,puestoId:p.id,visitaId:VK[vk].id,tipo:sp.tipo,fecha,hora:'10:00',equipoId:eq[sp.tipo]||'',tecnico:a.responsable||'Técnico de ejemplo',ubic:'',datos:d,
           res:{main:r.main,txt:r.txt,lim:r.lim,limV:r.limV,nivel:r.nivel},obs:'',recom:r.nivel==='ok'?'':recom||'',proxima:addMo(fecha,r.nivel==='no'?1:12)})}}}
-  {const cy={};for(const v of Object.values(VK).sort((x,y)=>x.fecha.localeCompare(y.fecha))){const y=v.fecha.slice(0,4);cy[y]=(cy[y]||0)+1;v.codigo=`VIS-${y}-${String(cy[y]).padStart(3,'0')}`;put('visitas',v)}}
+  {const cy={};for(const v of Object.values(VK).sort((x,y)=>x.fecha.localeCompare(y.fecha))){const y=v.fecha.slice(0,4),k=PRE[v.tipo]+y;cy[k]=(cy[k]||0)+1;v.codigo=`${PRE[v.tipo]}-${y}-${String(cy[k]).padStart(3,'0')}`;put('visitas',v)}}
   const acc=(n,desc,resp,limite,estado,extra={})=>{const p=ids[n];put('acciones',{id:'a'+uid(),empresaId:p.empresaId,puestoId:p.id,desc,resp,limite,estado,creado:c2,...extra})};
   acc('Operador de caldero','Instalar cabina de control acústica y exigir protector auditivo tipo copa.','Jefe de mantenimiento',addD(t,15),'pendiente');
   acc('Operador de caldero','Cambiar luminarias de la sala de calderos.','Jefe de mantenimiento',addD(t,-5),'pendiente');
@@ -982,6 +986,7 @@ document.addEventListener('click',async e=>{const lk=e.target.closest('a[data-st
     case 'vis-new':visDialog(null,b.dataset.eid||'');break;
     case 'vis-edit':visDialog(VIS(id));break;
     case 'vis-open':vtipo='';go('visita/'+id);break;
+    case 'vf-tipo':vf.tipo=b.dataset.v;render();break;
     case 'vtipo':vtipo=b.dataset.v;render();break;
     case 'inf-vis':infVisita(id);break;
     case 'etipo':etipo=b.dataset.v;render();break;
