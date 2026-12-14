@@ -180,6 +180,39 @@ tr.click:hover td{background:#f5f8fc}:focus-visible{outline-color:#93c5fd}
 .addev{min-height:44px;gap:8px;font-weight:600}.addev svg{width:18px;height:18px;color:var(--tc)}.addev:hover{border-color:var(--tc);background:color-mix(in srgb,var(--tc) 8%,#fff)}
 .note{font-size:13px;color:var(--mut);background:var(--bg);border-radius:9px;padding:9px 12px}
 @media(max-width:860px){.filters select{min-width:0;flex:1 1 160px}.rows .num{width:70px}.hm{display:none}}
+/* ===== estilo corporativo: esquinas rectas, sin sombras decorativas ===== */
+*,*::before,*::after{border-radius:0!important}
+body{font-size:14.5px;letter-spacing:.005em}
+h1{font-size:22px;font-weight:700;letter-spacing:0}h2{font-size:15px;text-transform:uppercase;letter-spacing:.06em;color:var(--pd)}
+.head{border-bottom:2px solid var(--ink);padding-bottom:12px}
+.card,.kpi{border-color:var(--rule);box-shadow:none}
+.kpi{border-top:3px solid var(--p)}.kpi span{text-transform:uppercase;font-size:11.5px;letter-spacing:.06em}
+th{text-transform:uppercase;font-size:11px;letter-spacing:.06em;background:#f4f6f9;color:#3d4a5c}
+button,.btn{font-weight:600;min-height:38px;border-color:#b9c4d2}
+button.pri,.btn.pri{border-color:var(--p)}
+input,select,textarea{min-height:38px;border-color:#b9c4d2}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--p);box-shadow:inset 0 0 0 1px var(--p)}
+.side{background:var(--side)}
+.nav a{border-left:3px solid transparent;padding-left:12px}.nav a[aria-current=page]{background:rgb(255 255 255/.08);border-left-color:#fff}
+.brand .logo{background:#fff}.brand .logo svg{color:var(--side)!important}
+.login{background:var(--side)}.lbox{box-shadow:none;border-top:4px solid var(--p)}.lbox .brand .logo{background:var(--p)}.lbox .brand .logo svg{color:#fff!important}
+dialog{box-shadow:0 0 0 1px var(--rule),0 20px 50px rgb(0 0 0/.25)}
+.dh{background:var(--side);color:#fff}.dh h2{color:#fff}.dh button.ghost{color:#fff}
+.pill{font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;padding:2px 8px}
+.tb{font-size:12px}
+.chips button{min-height:32px;font-size:13px}
+.chips button[aria-pressed=true]{background:var(--p);border-color:var(--p);color:#fff}
+.tabs button[aria-selected=true]{color:var(--ink)}
+.ecard{border-left:4px solid var(--p)}
+.banner{border-left:4px solid #d97706}
+.mobile-top .logo{background:var(--side)}
+/* resumen anual */
+.sumrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 12px;padding:10px 12px;background:var(--bg);border:1px solid var(--rule)}
+.mx td,.mx th{text-align:center}.mx td:first-child,.mx th:first-child{text-align:left}
+.cell{width:100%;min-height:52px;flex-direction:column;gap:0;border:1px solid var(--rule);background:#fff;font-size:17px}
+.cell small{font-size:11px;font-weight:500;color:var(--mut)}.cell.bad small{color:var(--red);font-weight:700}
+.cell:hover{border-color:var(--p);background:var(--pl)}
+th{white-space:normal}.inl{display:flex;align-items:center;gap:8px;font-size:13px}.inl select{width:auto;margin:0}
 </style>
 <script src="config.js?v=1"></script>
 </head>
@@ -218,7 +251,7 @@ tr.click:hover td{background:#f5f8fc}:focus-visible{outline-color:#93c5fd}
     <nav class="nav" aria-label="Secciones">
       <a href="#empresas" data-v="empresas"><svg><use href="#i-build"/></svg>Empresas</a>
       <a href="#inicio" data-v="inicio"><svg><use href="#i-home"/></svg>Resumen</a>
-      <a href="#mediciones" data-v="mediciones"><svg><use href="#i-gauge"/></svg>Mediciones</a>
+      <a href="#mediciones" data-v="mediciones"><svg><use href="#i-gauge"/></svg>Evaluaciones</a>
       <a href="#seguimiento" data-v="seguimiento"><svg><use href="#i-check"/></svg>Seguimiento</a>
       <a href="#informes" data-v="informes"><svg><use href="#i-report"/></svg>Informes</a>
       <a href="#ajustes" data-v="ajustes"><svg><use href="#i-cog"/></svg>Ajustes</a>
@@ -590,9 +623,9 @@ V.inicio=()=>{const t=today(),mes=t.slice(0,7),act=actuales(),malos=act.filter(m
   const accP=DB.acciones.filter(x=>x.estado!=='hecha'),accV=accP.filter(accVenc);
   const rem=act.filter(m=>m.proxima&&diasA(m.proxima)<=45).sort((x,y)=>x.proxima.localeCompare(y.proxima));
   const eqs=DB.equipos.filter(q=>q.vence&&diasA(q.vence)<=60).sort((x,y)=>x.vence.localeCompare(y.vence));
-  const head=`<div class="head"><div><h1>Resumen</h1><p>${esc(fmtD(t,{weekday:'long',day:'numeric',month:'long',year:'numeric'}))}</p></div><span class="sp"></span><button data-act="emp-new">Nueva empresa</button><button class="pri" data-act="med-new">Nueva medición</button></div>`;
+  const head=`<div class="head"><div><h1>Resumen</h1><p>${esc(fmtD(t,{weekday:'long',day:'numeric',month:'long',year:'numeric'}))}</p></div><span class="sp"></span><button data-act="emp-new">Nueva empresa</button><button class="pri" data-act="med-new">Nueva evaluación</button></div>`;
   if(!DB.empresas.length)return head+`<div class="card welcome"><h2>Empieza en 4 pasos</h2><ol><li><b>Registra una empresa</b> cliente (razón social, NIT, contacto).</li><li>Agrega sus <b>puestos o áreas</b> de trabajo.</li><li>Registra las <b>mediciones</b>: iluminación, ruido, vibración, carga de fuego u otras. El sistema calcula y evalúa solo.</li><li>Genera el <b>informe</b> para entregar a la empresa y haz el <b>seguimiento</b> de las acciones correctivas.</li></ol><div class="row" style="margin-top:14px"><button class="pri" data-act="emp-new">Registrar la primera empresa</button><a class="btn" href="#ajustes">Revisar los valores de referencia</a></div></div>`;
-  return head+`<div class="kpis">${kpi('Empresas',DB.empresas.length,DB.puestos.length+' puestos o áreas')}${kpi('Mediciones este mes',DB.mediciones.filter(m=>(m.fecha||'').startsWith(mes)).length,DB.mediciones.length+' en total')}${kpi('No cumplen hoy',malos.length,'de '+act.length+' puntos evaluados')}${kpi('Acciones pendientes',accP.length,accV.length?`<span style="color:var(--red)">${accV.length} vencidas</span>`:'ninguna vencida')}</div>
+  return head+`<div class="kpis">${kpi('Empresas',DB.empresas.length,DB.puestos.length+' puestos o áreas')}${kpi('Evaluaciones este mes',DB.mediciones.filter(m=>(m.fecha||'').startsWith(mes)).length,DB.mediciones.length+' en total')}${kpi('No cumplen hoy',malos.length,'de '+act.length+' puntos evaluados')}${kpi('Acciones pendientes',accP.length,accV.length?`<span style="color:var(--red)">${accV.length} vencidas</span>`:'ninguna vencida')}</div>
   <div class="two"><div class="cards">
     <div class="card"><h2>Requieren atención</h2>${malos.length?`<div class="list">${malos.slice(0,8).map(medLi).join('')}</div>${malos.length>8?`<p><a href="#mediciones" data-go-est="no">Ver las ${malos.length}</a></p>`:''}`:'<div class="empty">Ningún puesto incumple en su última medición.</div>'}</div>
     <div class="card"><h2>Últimas mediciones</h2>${DB.mediciones.length?`<div class="list">${DB.mediciones.slice().sort(ordM).slice(0,8).map(medLi).join('')}</div>`:'<div class="empty">Todavía no hay mediciones.</div>'}</div></div>
@@ -606,26 +639,36 @@ V.empresas=()=>{const s=eq_.toLowerCase(),L=DB.empresas.filter(e=>!s||[e.nombre,
   <div class="filters"><input class="search" id="eq" type="search" placeholder="Buscar por nombre, NIT, rubro o ciudad" value="${esc(eq_)}" aria-label="Buscar empresa"></div>
   ${L.length?`<div class="ecards">${L.map(e=>{const M=DB.mediciones.filter(m=>m.empresaId===e.id),ult=M.sort(ordM)[0],bad=act.filter(m=>m.empresaId===e.id&&m.res?.nivel==='no').length,ap=DB.acciones.filter(x=>x.empresaId===e.id&&x.estado!=='hecha').length;
     return `<div class="card ecard" tabindex="0" role="button" data-act="emp-open" data-id="${e.id}"><div><b>${esc(e.nombre)}</b><div class="mut small">${esc([e.rubro,e.ciudad].filter(Boolean).join(' · ')||'—')}</div></div>
-      <div class="st"><div><b>${DB.puestos.filter(p=>p.empresaId===e.id).length}</b><span>Puestos</span></div><div><b>${M.length}</b><span>Mediciones</span></div><div><b style="${bad?'color:var(--red)':''}">${bad}</b><span>No cumplen</span></div></div>
-      <div class="mut small">${ult?'Última medición: '+esc(fmtD(ult.fecha)):'Sin mediciones'}${ap?` · ${ap} acciones pendientes`:''}</div></div>`}).join('')}</div>`:`${DB.empresas.length?'<div class="card empty">Ninguna empresa coincide con la búsqueda.</div>':'<div class="card welcome"><h2>Empieza por la empresa</h2><ol><li><b>Registra la empresa</b> cliente.</li><li>Dentro de la empresa, agrega sus <b>puestos o áreas</b>.</li><li>En cada puesto, <b>añade las evaluaciones</b>: iluminación, ruido, vibración, carga de fuego u otras.</li><li>Genera el <b>informe</b> de la empresa.</li></ol><div class="row" style="margin-top:14px"><button class="pri" data-act="emp-new">Registrar empresa</button></div></div>'}`}`};
+      <div class="st"><div><b>${DB.puestos.filter(p=>p.empresaId===e.id).length}</b><span>Puestos</span></div><div><b>${M.length}</b><span>Evaluaciones</span></div><div><b style="${bad?'color:var(--red)':''}">${bad}</b><span>No cumplen</span></div></div>
+      <div class="mut small">${ult?'Última evaluación: '+esc(fmtD(ult.fecha)):'Sin evaluaciones'}${ap?` · ${ap} acciones pendientes`:''}</div></div>`}).join('')}</div>`:`${DB.empresas.length?'<div class="card empty">Ninguna empresa coincide con la búsqueda.</div>':'<div class="card welcome"><h2>Empieza por la empresa</h2><ol><li><b>Registra la empresa</b> cliente.</li><li>Dentro de la empresa, agrega sus <b>puestos o áreas</b>.</li><li>En cada puesto, <b>añade las evaluaciones</b>: iluminación, ruido, vibración, carga de fuego u otras.</li><li>Genera el <b>informe</b> de la empresa.</li></ol><div class="row" style="margin-top:14px"><button class="pri" data-act="emp-new">Registrar empresa</button></div></div>'}`}`};
 V.empresas.after=()=>{const i=$('#eq');i.oninput=()=>{eq_=i.value;const p=i.selectionStart;render();const j=$('#eq');j.focus();j.setSelectionRange(p,p)}};
 
 /* ================= vista: ficha de empresa ================= */
-let etab='puestos';
+let etab='puestos',etipo='',eanio='';
+const yrsOf=L=>[...new Set(L.map(m=>(m.fecha||'').slice(0,4)).filter(Boolean))].sort().reverse();
 V.empresa=id=>{const e=EMP(id);if(!e)return '<div class="card empty">Esta empresa no existe o fue eliminada. <a href="#empresas">Volver a empresas</a></div>';
   const P=puestosDe(id),M=DB.mediciones.filter(m=>m.empresaId===id).sort(ordM),act=actuales(M),bad=act.filter(m=>m.res?.nivel==='no').length,X=DB.acciones.filter(x=>x.empresaId===id).sort((a,b)=>(a.estado==='hecha')-(b.estado==='hecha')||(a.limite||'').localeCompare(b.limite||'')),ap=X.filter(x=>x.estado!=='hecha');
   const tab=(k,l)=>`<button role="tab" aria-selected="${etab===k}" data-act="etab" data-t="${k}">${l}</button>`;
   let body='';
   if(etab==='puestos')body=P.length?`<div class="tw"><table><thead><tr><th>Área</th><th>Puesto o sector</th><th class="n hm">Trab.</th><th>Evaluaciones (última de cada tipo)</th><th class="hm">Última</th><th></th></tr></thead><tbody>${P.map(p=>{const u=M.find(m=>m.puestoId===p.id);return `<tr class="click" tabindex="0" data-act="pue-open" data-id="${p.id}"><td>${esc(p.area||'—')}</td><td><b>${esc(p.nombre)}</b></td><td class="n hm">${esc(p.trab||'')}</td><td>${statusPills(p.id)}</td><td class="hm">${u?esc(fmtD(u.fecha)):'—'}</td><td><button class="sm pri" data-act="med-new" data-pid="${p.id}">+ Evaluación</button></td></tr>`}).join('')}</tbody></table></div><p class="mut small" style="margin:10px 0 0">Toca un puesto para ver su historial, o «+ Evaluación» para registrar una nueva.</p>`:'<div class="empty">Esta empresa todavía no tiene puestos. Agrega los puestos o áreas que vas a evaluar.<br><br><button class="pri" data-act="pue-new" data-eid="'+id+'">Agregar puesto</button></div>';
-  if(etab==='med')body=medTable(M,false);
+  const yrs=yrsOf(M);if(eanio&&!yrs.includes(eanio))eanio='';
+  if(etab==='med'){const Ly=M.filter(m=>!eanio||(m.fecha||'').startsWith(eanio)),Lt=Ly.filter(m=>!etipo||m.tipo===etipo),cnt=t=>Ly.filter(m=>m.tipo===t).length,nv=k=>Lt.filter(m=>m.res?.nivel===k).length;
+    const ch=(v,l)=>`<button data-act="etipo" data-v="${v}" aria-pressed="${etipo===v}">${l}</button>`,fu=etipo==='fuego';
+    body=`<div class="filters"><label class="inl">Año<select id="eAnio"><option value="">Todos los años</option>${opts(yrs.map(y=>[y,y]),eanio)}</select></label><div class="chips">${ch('','Todos los tipos ('+Ly.length+')')}${TK.filter(t=>cnt(t)||t===etipo).map(t=>ch(t,esc(TIPOS[t].n)+' ('+cnt(t)+')')).join('')}</div></div>
+    <div class="sumrow"><b>${Lt.length} evaluaciones</b><span class="pill ok"><i></i>${fu?'Riesgo bajo':'Cumple'}: ${nv('ok')}</span><span class="pill part"><i></i>${fu?'Riesgo medio':'Atención'}: ${nv('alerta')}</span><span class="pill debe"><i></i>${fu?'Riesgo alto':'No cumple'}: ${nv('no')}</span><span class="sp"></span>
+      ${etipo?`<button class="sm" data-act="med-new" data-eid="${id}" data-tipo="${etipo}">Nueva evaluación de ${esc(TIPOS[etipo].n.toLowerCase())}</button>`:''}<button class="sm pri" data-act="inf-anual" data-id="${id}" data-t="${etipo}" data-y="${eanio}"${Lt.length?'':' disabled'}>Informe ${etipo?esc(TIPOS[etipo].n.toLowerCase()):'general'} ${eanio||'(todos los años)'}</button></div>${medTable(Lt,false)}`}
+  if(etab==='anual'){const tt=TK.filter(t=>M.some(m=>m.tipo===t)),ys=yrs.length?yrs:[today().slice(0,4)];
+    const cell=(L,t,y)=>{const ev=L.filter(m=>m.res?.nivel),ok=ev.filter(m=>m.res.nivel==='ok').length,no=ev.filter(m=>m.res.nivel==='no').length;return L.length?`<button class="cell${no?' bad':''}" data-act="eopen" data-t="${t}" data-y="${y}">${L.length}<small>${!ev.length?'sin referencia':t==='fuego'?(no?no+' riesgo alto':ev.length-ok?(ev.length-ok)+' riesgo medio':'riesgo bajo'):no?no+' no cumplen':ok+' de '+ev.length+' cumplen'}</small></button>`:'<span class="mut">—</span>'};
+    body=tt.length?`<p class="mut small" style="margin-top:0">Cantidad de evaluaciones por año y tipo. Haz clic en una celda para ver el detalle.</p><div class="tw"><table class="mx"><thead><tr><th>Año</th>${tt.map(t=>`<th>${esc(TIPOS[t].n)}</th>`).join('')}<th>Total</th><th></th></tr></thead><tbody>${ys.map(y=>{const Y=M.filter(m=>(m.fecha||'').startsWith(y));return `<tr><td><b>${y}</b></td>${tt.map(t=>`<td>${cell(Y.filter(m=>m.tipo===t),t,y)}</td>`).join('')}<td>${cell(Y,'',y)}</td><td><button class="sm" data-act="inf-anual" data-id="${id}" data-t="" data-y="${y}"${Y.length?'':' disabled'}>Informe anual ${y}</button></td></tr>`}).join('')}</tbody></table></div>`:'<div class="empty">Esta empresa todavía no tiene evaluaciones.</div>'}
   if(etab==='acc')body=`<div class="row" style="margin-bottom:10px"><span class="sp"></span><button class="sm" data-act="acc-new" data-eid="${id}">Nueva acción</button></div>`+accTable(X,false);
   if(etab==='datos')body=`<dl class="dat">${[['Razón social',e.nombre],['NIT',e.nit],['Rubro',e.rubro],['Trabajadores',e.trab],['Dirección',e.direccion],['Ciudad',e.ciudad],['Contacto',[e.contacto,e.cargo].filter(Boolean).join(' — ')],['Teléfono',e.telefono],['Correo',e.correo],['Notas',e.notas]].map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v||'—')}</dd></div>`).join('')}</dl>`;
   return `<p style="margin:0 0 6px"><a href="#empresas">← Empresas</a></p><div class="head"><div><h1>${esc(e.nombre)}</h1><p>${esc([e.rubro,e.nit&&'NIT '+e.nit,e.ciudad].filter(Boolean).join(' · '))}</p></div><span class="sp"></span>
     <button data-act="emp-edit" data-id="${id}">Editar</button><button data-act="inf-emp" data-id="${id}">Informe</button><button class="pri" data-act="pue-new" data-eid="${id}">Agregar puesto</button></div>
-  <div class="kpis">${kpi('Puestos o áreas',P.length)}${kpi('Mediciones',M.length,M[0]?'última: '+esc(fmtD(M[0].fecha)):'')}${kpi('No cumplen hoy',bad,'de '+act.length+' evaluados')}${kpi('Acciones pendientes',ap.length,ap.filter(accVenc).length?`<span style="color:var(--red)">${ap.filter(accVenc).length} vencidas</span>`:'')}</div>
-  <div class="card"><div class="tabs" role="tablist" style="margin-top:0">${tab('puestos','Puestos ('+P.length+')')}${tab('med','Mediciones ('+M.length+')')}${tab('acc','Acciones ('+X.length+')')}${tab('datos','Datos')}</div>${body}</div>
+  <div class="kpis">${kpi('Puestos o áreas',P.length)}${kpi('Evaluaciones',M.length,M[0]?'última: '+esc(fmtD(M[0].fecha)):'')}${kpi('No cumplen hoy',bad,'de '+act.length+' evaluados')}${kpi('Acciones pendientes',ap.length,ap.filter(accVenc).length?`<span style="color:var(--red)">${ap.filter(accVenc).length} vencidas</span>`:'')}</div>
+  <div class="card"><div class="tabs" role="tablist" style="margin-top:0">${tab('puestos','Puestos ('+P.length+')')}${tab('med','Evaluaciones por tipo ('+M.length+')')}${tab('anual','Resumen anual')}${tab('acc','Acciones ('+X.length+')')}${tab('datos','Datos')}</div>${body}</div>
   <p style="margin-top:18px"><button class="sm danger" data-act="emp-del" data-id="${id}">Eliminar empresa</button></p>`};
 
+V.empresa.after=()=>{const s=$('#eAnio');if(s)s.onchange=()=>{eanio=s.value;render()}};
 /* ================= vista: puesto ================= */
 V.puesto=id=>{const p=PUE(id);if(!p)return '<div class="card empty">Este puesto no existe o fue eliminado. <a href="#empresas">Volver</a></div>';
   const M=DB.mediciones.filter(m=>m.puestoId===id),G={};for(const m of M){const k=mkey(m);(G[k]=G[k]||[]).push(m)}
@@ -646,7 +689,7 @@ const mf={emp:'',tipo:'',est:'',q:'',ult:false};
 V.mediciones=()=>{const s=mf.q.toLowerCase();let L=DB.mediciones.filter(m=>(!mf.emp||m.empresaId===mf.emp)&&(!mf.tipo||m.tipo===mf.tipo)&&(!mf.est||(m.res?.nivel||'')===mf.est)&&(!s||[empN(m.empresaId),pueN(m.puestoId),tNom(m),m.ubic,m.tecnico].join(' ').toLowerCase().includes(s)));
   if(mf.ult){const k=new Set(actuales().map(m=>m.id));L=L.filter(m=>k.has(m.id))}L.sort(ordM);
   const ch=(k,v,l)=>`<button data-act="mf" data-k="${k}" data-v="${v}" aria-pressed="${mf[k]===v}">${l}</button>`;
-  return `<div class="head"><div><h1>Mediciones</h1><p>${L.length} de ${DB.mediciones.length} mediciones</p></div><span class="sp"></span><button data-act="csv">Exportar a Excel (CSV)</button><button class="pri" data-act="med-new" data-eid="${mf.emp}">Nueva medición</button></div>
+  return `<div class="head"><div><h1>Evaluaciones</h1><p>${L.length} de ${DB.mediciones.length} evaluaciones de todas las empresas</p></div><span class="sp"></span><button data-act="csv">Exportar a Excel (CSV)</button><button class="pri" data-act="med-new" data-eid="${mf.emp}">Nueva evaluación</button></div>
   <div class="filters"><select id="mfEmp" aria-label="Empresa"><option value="">Todas las empresas</option>${opts(DB.empresas.slice().sort((a,b)=>a.nombre.localeCompare(b.nombre)).map(e=>[e.id,e.nombre]),mf.emp)}</select><input class="search" id="mfQ" type="search" placeholder="Buscar puesto, área, parámetro…" value="${esc(mf.q)}" aria-label="Buscar"></div>
   <div class="filters"><div class="chips">${ch('tipo','','Todos los tipos')}${TK.map(t=>ch('tipo',t,TIPOS[t].n)).join('')}</div></div>
   <div class="filters"><div class="chips">${ch('est','','Todas')}${ch('est','no','No cumple')}${ch('est','alerta','Atención')}${ch('est','ok','Cumple')}</div><label class="chk"><input type="checkbox" id="mfU"${mf.ult?' checked':''}> Solo la última de cada puesto</label></div>
@@ -679,9 +722,11 @@ V.equipos=()=>{const L=DB.equipos.slice().sort((a,b)=>TK.indexOf(a.tipo)-TK.inde
 
 
 /* ================= informes ================= */
-const inf={emp:'',desde:'',hasta:'',tipos:[...TK],ult:true,acc:true,nro:'',concl:''};
+const inf={emp:'',desde:'',hasta:'',tipos:[...TK],ult:true,acc:true,nro:'',concl:'',anual:'',ya:today().slice(0,4)};
 const nroDef=()=>`INF-${today().slice(0,4)}-${String((+A().ultInf||0)+1).padStart(3,'0')}`;
-function infDefaults(eid){inf.emp=eid;const M=DB.mediciones.filter(m=>m.empresaId===eid).sort(ordM);inf.hasta=today();inf.desde=M[0]?addD(M[0].fecha,-90):addMo(today(),-12);inf.nro='';inf.concl=''}
+function infDefaults(eid){inf.emp=eid;const M=DB.mediciones.filter(m=>m.empresaId===eid).sort(ordM);inf.hasta=today();inf.desde=M[0]?addD(M[0].fecha,-90):addMo(today(),-12);inf.nro='';inf.concl='';inf.anual='';inf.tipos=[...TK];inf.ult=true}
+function setAnual(y){inf.anual=y;inf.ult=!y;if(y){inf.desde=y+'-01-01';inf.hasta=y+'-12-31'}}
+function infAnual(eid,t,y){infDefaults(eid);inf.tipos=t?[t]:[...TK];setAnual(y);if(!y){inf.desde='';inf.hasta='';inf.ult=false}informe()}
 function infList(){const L=DB.mediciones.filter(m=>m.empresaId===inf.emp&&inf.tipos.includes(m.tipo)&&(!inf.desde||m.fecha>=inf.desde)&&(!inf.hasta||m.fecha<=inf.hasta));
   return (inf.ult?actuales(L):L).sort((a,b)=>TK.indexOf(a.tipo)-TK.indexOf(b.tipo)||pueN(a.puestoId).localeCompare(pueN(b.puestoId))||(a.fecha||'').localeCompare(b.fecha||''))}
 V.informes=()=>{const emps=DB.empresas.slice().sort((a,b)=>a.nombre.localeCompare(b.nombre));if(!inf.emp&&emps[0])infDefaults(emps[0].id);
@@ -691,7 +736,8 @@ V.informes=()=>{const emps=DB.empresas.slice().sort((a,b)=>a.nombre.localeCompar
   return `<div class="head"><div><h1>Informes</h1><p>Informe técnico para entregar a la empresa: se abre listo para imprimir o guardar como PDF.</p></div></div>
   <div class="two"><div class="card"><div class="g g2">
     <label class="span2">Empresa<select id="iEmp">${opts(emps.map(e=>[e.id,e.nombre]),inf.emp)}</select></label>
-    <label>Mediciones desde<input type="date" id="iDes" value="${esc(inf.desde)}"></label><label>Hasta<input type="date" id="iHas" value="${esc(inf.hasta)}"></label>
+    <label class="span2">Periodo<select id="iAnio"><option value="">Personalizado (fechas)</option>${opts([...new Set([today().slice(0,4),...yrsOf(DB.mediciones.filter(m=>m.empresaId===inf.emp))])].sort().reverse().map(y=>[y,'Informe anual '+y+' (todas las evaluaciones del año)']),inf.anual)}</select></label>
+    <label>Desde<input type="date" id="iDes" value="${esc(inf.desde)}"></label><label>Hasta<input type="date" id="iHas" value="${esc(inf.hasta)}"></label>
     <div class="span2"><label style="margin-bottom:6px">Incluir</label><div class="tsel">${TK.map(t=>`<label style="--tc:${TIPOS[t].c}"><input type="checkbox" name="iT" value="${t}"${inf.tipos.includes(t)?' checked':''}><svg><use href="#${TIPOS[t].ic}"/></svg>${TIPOS[t].n}</label>`).join('')}</div></div>
     <label class="chk span2"><input type="checkbox" id="iUlt"${inf.ult?' checked':''}> Solo la última medición de cada puesto en el periodo</label>
     <label class="chk span2"><input type="checkbox" id="iAcc"${inf.acc?' checked':''}> Incluir el plan de acciones correctivas</label>
@@ -699,9 +745,16 @@ V.informes=()=>{const emps=DB.empresas.slice().sort((a,b)=>a.nombre.localeCompar
     <label class="span2">Conclusiones generales (opcional)<textarea id="iCon" placeholder="Si lo dejas vacío, el informe arma las conclusiones con los resultados y las recomendaciones de cada medición.">${esc(inf.concl)}</textarea></label></div>
     <div class="row" style="margin-top:14px"><button class="pri" data-act="informe"${L.length?'':' disabled'}>Generar informe</button><span class="mut small">${L.length} mediciones incluidas</span></div></div>
   <div class="card"><h2>Resumen</h2>${L.length?`<div class="tw"><table><thead><tr><th>Tipo</th><th class="n">Puntos</th><th class="n">Cumple</th><th class="n">Atención</th><th class="n">No cumple</th></tr></thead><tbody>${TK.filter(t=>cnt(t)[0]).map(t=>{const c=cnt(t);return `<tr><td>${tb(t)}</td>${c.map(v=>`<td class="n">${v}</td>`).join('')}</tr>`}).join('')}</tbody></table></div>
-    ${ev.length?`<p style="margin:14px 0 0"><b>${okn} de ${ev.length}</b> puntos evaluados cumplen (${fmtN(okn/ev.length*100,0)} %).</p><div class="bar"><i style="width:${okn/ev.length*100}%"></i></div>`:''}`:'<div class="empty">No hay mediciones de esta empresa en el periodo elegido.</div>'}</div></div>`};
+    ${ev.length?`<p style="margin:14px 0 0"><b>${okn} de ${ev.length}</b> puntos evaluados cumplen (${fmtN(okn/ev.length*100,0)} %).</p><div class="bar"><i style="width:${okn/ev.length*100}%"></i></div>`:''}`:'<div class="empty">No hay mediciones de esta empresa en el periodo elegido.</div>'}</div></div>
+  ${anualGeneral()}`};
+function anualGeneral(){const y=inf.ya,ys=[...new Set([today().slice(0,4),...yrsOf(DB.mediciones)])].sort().reverse(),Y=DB.mediciones.filter(m=>(m.fecha||'').startsWith(y)),tt=TK.filter(t=>Y.some(m=>m.tipo===t));
+  const emps=DB.empresas.slice().sort((a,b)=>a.nombre.localeCompare(b.nombre));
+  const cell=(L,eid,t)=>{const no=L.filter(m=>m.res?.nivel==='no').length;return L.length?`<button class="cell${no?' bad':''}" data-act="eopen" data-eid="${eid}" data-t="${t}" data-y="${y}">${L.length}<small>${no?no+(t==='fuego'?' riesgo alto':' no cumplen'):'sin incumplimientos'}</small></button>`:'<span class="mut">—</span>'};
+  return `<div class="card" style="margin-top:16px"><div class="secth"><h2>Evaluaciones del año por empresa</h2><span class="sp"></span><label class="inl">Año<select id="iYa">${opts(ys.map(v=>[v,v]),y)}</select></label></div>
+  ${Y.length?`<div class="tw"><table class="mx"><thead><tr><th>Empresa</th>${tt.map(t=>`<th>${esc(TIPOS[t].n)}</th>`).join('')}<th>Total</th><th></th></tr></thead><tbody>${emps.map(e=>{const E=Y.filter(m=>m.empresaId===e.id);return `<tr><td><a href="#empresa/${e.id}">${esc(e.nombre)}</a></td>${tt.map(t=>`<td>${cell(E.filter(m=>m.tipo===t),e.id,t)}</td>`).join('')}<td>${cell(E,e.id,'')}</td><td><button class="sm" data-act="inf-anual" data-id="${e.id}" data-t="" data-y="${y}"${E.length?'':' disabled'}>Informe anual</button></td></tr>`}).join('')}
+  <tr><td><b>Total ${y}</b></td>${tt.map(t=>`<td><b>${Y.filter(m=>m.tipo===t).length}</b></td>`).join('')}<td><b>${Y.length}</b></td><td></td></tr></tbody></table></div>`:`<div class="empty">No hay evaluaciones registradas en ${esc(y)}.</div>`}</div>`}
 V.informes.after=()=>{const e=$('#iEmp');if(!e)return;e.onchange=()=>{infDefaults(e.value);render()};
-  $('#iDes').onchange=x=>{inf.desde=x.target.value;render()};$('#iHas').onchange=x=>{inf.hasta=x.target.value;render()};
+  $('#iDes').onchange=x=>{inf.desde=x.target.value;inf.anual='';render()};$('#iHas').onchange=x=>{inf.hasta=x.target.value;inf.anual='';render()};$('#iAnio').onchange=x=>{setAnual(x.target.value);render()};const ya=$('#iYa');if(ya)ya.onchange=()=>{inf.ya=ya.value;render()};
   $('#iUlt').onchange=x=>{inf.ult=x.target.checked;render()};$('#iAcc').onchange=x=>{inf.acc=x.target.checked};
   for(const c of $$('input[name=iT]'))c.onchange=()=>{inf.tipos=$$('input[name=iT]:checked').map(x=>x.value);render()};
   $('#iNro').oninput=x=>{inf.nro=x.target.value};$('#iCon').oninput=x=>{inf.concl=x.target.value}};
@@ -722,7 +775,7 @@ async function informe(){const e=EMP(inf.emp),L=infList();if(!e||!L.length){toas
   const ev=m=>`<span class="${cls[m.res?.nivel]||''}">${esc(nivTxt(m.tipo,m.res?.nivel))}</span>`;
   const eqs=[...new Set(L.map(m=>m.equipoId).filter(Boolean))].map(EQU).filter(Boolean);
   let sec=0;const H=t=>`<h2>${++sec}. ${t}</h2>`;
-  let h=`<section class="cover"><div class="band">${esc(a.nombre)}</div><p class="k">Informe técnico</p><h1>Mediciones de higiene industrial</h1><p class="sub">${tipos.map(t=>esc(TIPOS[t].n)).join(' · ')}</p><p class="emp">${esc(e.nombre)}</p>
+  let h=`<section class="cover"><div class="band">${esc(a.nombre)}</div><p class="k">Informe técnico${inf.anual?' anual':''}</p><h1>${inf.anual?(inf.tipos.length===1?'Evaluaciones de '+esc(TIPOS[inf.tipos[0]].n.toLowerCase()):'Evaluaciones ocupacionales')+' · gestión '+esc(inf.anual):'Mediciones de higiene industrial'}</h1><p class="sub">${tipos.map(t=>esc(TIPOS[t].n)).join(' · ')}</p><p class="emp">${esc(e.nombre)}</p>
     <table class="kv"><tr><th>Informe Nº</th><td>${esc(nro)}</td></tr><tr><th>Fecha de emisión</th><td>${esc(fmtD(today(),{day:'numeric',month:'long',year:'numeric'}))}</td></tr><tr><th>Mediciones realizadas</th><td>${fechas[0]===fechas[fechas.length-1]?esc(fmtD(fechas[0],{day:'numeric',month:'long',year:'numeric'})):'del '+esc(fmtD(fechas[0]))+' al '+esc(fmtD(fechas[fechas.length-1]))}</td></tr><tr><th>Elaborado por</th><td>${esc([a.responsable,a.profesion].filter(Boolean).join(', ')||a.nombre)}</td></tr></table></section>`;
   h+=H('Datos de la empresa')+`<table class="kv">${[['Razón social',e.nombre],['NIT',e.nit],['Actividad',e.rubro],['Dirección',[e.direccion,e.ciudad].filter(Boolean).join(', ')],['Trabajadores',e.trab],['Contacto',[e.contacto,e.cargo].filter(Boolean).join(' — ')]].filter(x=>x[1]).map(([k,v])=>`<tr><th>${k}</th><td>${esc(v)}</td></tr>`).join('')}</table>`;
   h+=H('Objetivo')+`<p>Evaluar ${tipos.map(t=>esc(TIPOS[t].n.toLowerCase())).join(', ').replace(/, ([^,]*)$/,' y $1')} en los puestos y áreas de trabajo de ${esc(e.nombre)}, comparar los resultados con los valores de referencia y recomendar medidas de control.</p>`;
@@ -748,9 +801,9 @@ function printDoc(title,inner){const a=A(),c=/^#[0-9a-f]{6}$/i.test(a.color||'')
     w=$('iframe',o).contentWindow;$('[data-c]',o).onclick=()=>o.remove();$('[data-p]',o).onclick=()=>{try{w.print()}catch{toast('No se pudo abrir la impresión en este navegador')}}}
   w.document.write(`<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>${esc(title)}</title><style>
   @page{size:A4;margin:16mm 14mm}body{font:12.5px/1.5 "Segoe UI",system-ui,sans-serif;color:#111;max-width:820px;margin:0 auto;padding:16px}
-  .bar{position:sticky;top:0;background:#fff;padding:10px 0;border-bottom:1px solid #ddd;margin-bottom:16px;display:flex;gap:10px;align-items:center}.bar button{font:600 14px inherit;padding:9px 16px;border-radius:8px;border:0;background:${c};color:#fff;cursor:pointer}
+  .bar{position:sticky;top:0;background:#fff;padding:10px 0;border-bottom:1px solid #ddd;margin-bottom:16px;display:flex;gap:10px;align-items:center}.bar button{font:600 14px inherit;padding:9px 16px;border:0;background:${c};color:#fff;cursor:pointer}
   header{display:flex;justify-content:space-between;gap:12px;border-bottom:2px solid ${c};padding-bottom:6px;margin-bottom:14px;font-size:11px;color:#555}
-  .cover{min-height:900px;display:flex;flex-direction:column;justify-content:center;gap:8px;page-break-after:always}.cover .band{background:${c};color:#fff;font-weight:700;font-size:18px;padding:14px 18px;border-radius:6px;margin-bottom:40px}
+  .cover{min-height:900px;display:flex;flex-direction:column;justify-content:center;gap:8px;page-break-after:always}.cover .band{background:${c};color:#fff;font-weight:700;font-size:18px;padding:14px 18px;margin-bottom:40px}
   .cover .k{text-transform:uppercase;letter-spacing:.12em;color:#666;margin:0}.cover h1{font-size:30px;margin:0;color:${c}}.cover .sub{font-size:16px;margin:0 0 30px;color:#333}.cover .emp{font-size:22px;font-weight:700;margin:0 0 20px}
   h2{font-size:16px;color:${c};border-bottom:1px solid #ccc;padding-bottom:4px;margin:22px 0 8px;page-break-after:avoid}h3{font-size:14px;margin:16px 0 4px;page-break-after:avoid}
   table{width:100%;border-collapse:collapse;margin:8px 0 12px}th,td{border:1px solid #c9ced6;padding:5px 7px;text-align:left;vertical-align:top}th{background:#eef2f7;font-size:11.5px}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
@@ -850,7 +903,7 @@ document.addEventListener('click',async e=>{const lk=e.target.closest('a[data-st
   switch(A_){
     case 'emp-new':empDialog();break;
     case 'emp-edit':empDialog(EMP(id));break;
-    case 'emp-open':etab='puestos';go('empresa/'+id);break;
+    case 'emp-open':etab='puestos';etipo='';eanio='';go('empresa/'+id);break;
     case 'emp-del':delEmp(id);break;
     case 'pue-new':pueDialog(null,b.dataset.eid);break;
     case 'pue-edit':pueDialog(PUE(id));break;
@@ -864,6 +917,9 @@ document.addEventListener('click',async e=>{const lk=e.target.closest('a[data-st
     case 'eq-new':eqDialog();break;
     case 'eq':eqDialog(EQU(id));break;
     case 'etab':etab=b.dataset.t;render();break;
+    case 'etipo':etipo=b.dataset.v;render();break;
+    case 'eopen':etab='med';etipo=b.dataset.t||'';eanio=b.dataset.y||'';if(b.dataset.eid)go('empresa/'+b.dataset.eid);else render();break;
+    case 'inf-anual':infAnual(id,b.dataset.t||'',b.dataset.y||'');break;
     case 'stab':stab=b.dataset.t;render();break;
     case 'afil':afil=b.dataset.v;render();break;
     case 'rfil':rfil=b.dataset.v;render();break;

@@ -5,13 +5,14 @@ Sistema web para consultores de higiene y seguridad ocupacional. Sirve para:
 - Registrar empresas cliente y sus puestos o áreas de trabajo.
 - Registrar mediciones de iluminación, ruido, vibración, carga de fuego y otras (temperatura, humedad, polvo…). El sistema calcula los resultados y dice si cumplen.
 - Hacer seguimiento de las acciones correctivas, las próximas mediciones y la calibración de los equipos.
-- Generar el informe técnico listo para imprimir o guardar en PDF.
+- Ver las evaluaciones de cada empresa por tipo y por año, con un resumen anual (año × tipo) y una vista general de todas las empresas.
+- Generar el informe técnico listo para imprimir o guardar en PDF, incluido el **informe anual** por tipo de evaluación o general.
 
 Funciona en computadora y en celular, y se puede instalar como app.
 
 ## Modo demostración
 
-Con `config.js` vacío, los datos se guardan solo en el navegador. Usa **Cargar datos de ejemplo** para ver el sistema con 3 empresas de prueba.
+Con `config.js` vacío, los datos se guardan solo en el navegador y se cargan solas 3 empresas de prueba.
 
 ## Valores de referencia
 
