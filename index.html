@@ -786,7 +786,7 @@ V.ajustes=()=>{const a=A(),n=(k,l,s='')=>`<label>${l}<input name="${k}" inputmod
   <div class="cards" style="margin-top:16px">
   <div class="card"><h2>Equipos de medición</h2><p class="mut" style="margin:0 0 10px">${DB.equipos.length} equipos registrados${DB.equipos.filter(q=>calEst(q)[1]!=='ok').length?` · ${DB.equipos.filter(q=>calEst(q)[1]==='debe').length} con calibración vencida`:''}</p><a class="btn" href="#equipos">Ver y editar equipos</a></div>
   <div class="card"><h2>App en el celular</h2><div id="appInst"></div></div>
-  <div class="card"><h2>Respaldo</h2><p class="mut" style="margin:0 0 10px">Descarga una copia de todos los datos. Restaurar agrega o reemplaza los registros del archivo (sirve para pasar del modo demostración a la base de datos).</p><div class="row"><button data-act="backup">Descargar respaldo</button><label class="btn" style="color:var(--ink);font-size:14.5px">Restaurar respaldo<input type="file" id="rest" accept=".json,application/json" hidden></label>${sb?'':'<button data-act="demo">Cargar datos de ejemplo</button>'}</div></div></div>`};
+  <div class="card"><h2>Respaldo</h2><p class="mut" style="margin:0 0 10px">Descarga una copia de todos los datos. Restaurar agrega o reemplaza los registros del archivo (sirve para pasar del modo demostración a la base de datos).</p><div class="row"><button data-act="backup">Descargar respaldo</button><label class="btn" style="color:var(--ink);font-size:14.5px">Restaurar respaldo<input type="file" id="rest" accept=".json,application/json" hidden></label></div></div></div>`};
 V.ajustes.after=()=>{instUI();const f=$('#aj');f.onsubmit=async e=>{e.preventDefault();const g=k=>val(f,k);const raw=DB.ajustes.find(x=>x.id==='general')||{id:'general'};
   const o={...raw};for(const k of ['nombre','responsable','profesion','registro','telefono','correo','direccion','ciudad','color','marco'])o[k]=g(k);
   for(const k of ['unifMin','rCrit','rQ','rAcc','rPico','vMbA','vMbL','vCeA','vCeL','fBajo','fMedio'])o[k]=num(g(k));
@@ -918,7 +918,7 @@ setTimeout(async()=>{applyBrand();
       sb.auth.onAuthStateChange((ev,ses)=>setTimeout(()=>{if(ev==='PASSWORD_RECOVERY')showLogin('nueva');else if(ses?.user)start(ses.user);else if(ev==='SIGNED_OUT')stop()},0));
       const{data:{session}}=await sb.auth.getSession();if(session?.user)start(session.user);else if(!/type=recovery/.test(location.hash))showLogin('entrar')}
     catch(e){document.body.innerHTML=`<div class="loading">No se pudo conectar con la base de datos: ${esc(e?.message||e)}</div>`}}
-  else{const b=$('#banner');b.hidden=false;b.innerHTML='<b>Demostración:</b> empresas y mediciones de ejemplo; lo que registres queda solo en este navegador. <button class="sm" data-act="demo">Cargar datos de ejemplo</button>';$('#logout').textContent='Recargar';await start(null);if(!DB.empresas.length)await demo()}
+  else{const b=$('#banner');b.hidden=false;b.innerHTML='<b>Demostración:</b> empresas y mediciones de ejemplo; lo que registres queda solo en este navegador.';$('#logout').textContent='Recargar';await start(null);if(!DB.empresas.length)await demo()}
 },0);
 </script>
 </body>
