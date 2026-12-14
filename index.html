@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Mediciones Ocupacionales</title>
+<meta name="claude:search" content="Sistema para registrar mediciones de higiene industrial (iluminación, ruido, vibración, carga de fuego) por empresa y puesto de trabajo, con seguimiento de acciones correctivas, remediciones, calibración de equipos e informes imprimibles para las empresas clientes.">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1e5aa8">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231e5aa8'/%3E%3Cpath d='M14 42a18 18 0 1 1 36 0' fill='none' stroke='%23fff' stroke-width='6' stroke-linecap='round'/%3E%3Cpath d='M32 42 42 26' stroke='%23fff' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.5 Inter,"Segoe UI",system-ui,-apple-system,sans-serif}
+[hidden]{display:none!important}
+h1,h2,h3,h4{margin:0;line-height:1.2}
+h1{font-size:26px;letter-spacing:-.01em}h2{font-size:19px}h3{font-size:16px}
+a{color:var(--p)}
+button,.btn{font:600 14.5px inherit;font-family:inherit;min-height:42px;padding:0 16px;border-radius:9px;border:1px solid var(--rule);background:var(--card);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;white-space:nowrap}
+button:hover,.btn:hover{border-color:#b9c9c7}
+button.pri,.btn.pri{background:var(--p);border-color:var(--p);color:#fff}button.pri:hover{background:var(--pd)}
+button.ghost{background:none;border-color:transparent}
+button.danger{color:var(--red)}
+button.sm,.btn.sm{min-height:34px;padding:0 11px;font-size:13.5px;border-radius:8px}
+button.wa{background:#25d366;border-color:#25d366;color:#fff}
+button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid #5eead4;outline-offset:2px}
+input,select,textarea{font:inherit;color:inherit;width:100%;min-height:42px;padding:8px 11px;border:1px solid #c9d6d4;border-radius:9px;background:#fff}
+textarea{min-height:76px;resize:vertical}
+input[type=checkbox],input[type=radio]{width:18px;min-height:18px;height:18px;accent-color:var(--p)}
+label{display:block;font-size:13px;font-weight:600;color:var(--mut)}
+label>input,label>select,label>textarea{margin-top:4px;color:var(--ink);font-weight:400}
+.chk{display:flex;align-items:center;gap:8px;font-weight:500;color:var(--ink);font-size:14.5px;min-height:34px}
+.g{display:grid;gap:12px}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.span2{grid-column:span 2}.span3{grid-column:1/-1}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.sp{flex:1}
+.mut{color:var(--mut)}.small{font-size:13px}.n{text-align:right;font-variant-numeric:tabular-nums}
+/* layout */
+.app{display:grid;grid-template-columns:236px minmax(0,1fr);min-height:100vh}
+.side{background:var(--side);color:#d7eeeb;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;padding:18px 12px}
+.brand{display:flex;gap:10px;align-items:center;padding:4px 8px 18px}
+.brand .logo{width:40px;height:40px;border-radius:11px;background:var(--p);display:grid;place-items:center;flex:none}
+.brand .logo svg{width:24px;height:24px}
+.brand b{display:block;color:#fff;font-size:15px;line-height:1.2}
+.brand small{display:block;font-size:12px;color:#9cc7c2}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav a{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:9px;color:#cfe6e3;text-decoration:none;font-weight:500}
+.nav a svg{width:19px;height:19px;flex:none}
+.nav a:hover{background:rgb(255 255 255/.07);color:#fff}
+.nav a[aria-current=page]{background:rgb(255 255 255/.13);color:#fff}
+.me{margin-top:auto;font-size:12.5px;color:#9cc7c2;padding:10px 8px 0;border-top:1px solid rgb(255 255 255/.1);display:flex;flex-direction:column;gap:6px}
+.me span{overflow-wrap:anywhere}
+.me button{background:transparent;border-color:rgb(255 255 255/.2);color:#fff;min-height:34px}
+main{min-width:0;padding:24px clamp(14px,3vw,34px) 60px}
+.banner{background:#fff7e6;border:1px solid #f3d9a4;color:#7a4b00;padding:10px 14px;border-radius:10px;margin-bottom:16px;font-size:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.head{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;margin-bottom:18px}
+.head p{margin:4px 0 0;color:var(--mut)}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:var(--r);padding:18px}
+.card>h2,.card>h3{margin-bottom:12px}
+.cards{display:grid;gap:16px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:16px}
+.kpi{background:var(--card);border:1px solid var(--rule);border-radius:var(--r);padding:14px 16px}
+.kpi span{font-size:13px;color:var(--mut);font-weight:600}
+.kpi b{display:block;font-size:26px;letter-spacing:-.01em;margin-top:2px;font-variant-numeric:tabular-nums}
+.kpi small{color:var(--mut);font-size:12.5px}
+.two{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px;align-items:start}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:12.5px;color:var(--mut);font-weight:600;padding:9px 10px;border-bottom:1px solid var(--rule);white-space:nowrap}
+td{padding:10px;border-bottom:1px solid var(--rule);vertical-align:top}
+tr.click{cursor:pointer}tr.click:hover td{background:#f6faf9}
+.tw{overflow-x:auto}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;padding:2px 9px;border-radius:999px;background:#eef2f2;white-space:nowrap}
+.pill i{width:8px;height:8px;border-radius:50%;flex:none}
+.pill.ok{background:#e3f4ea;color:#14633a}.pill.ok i{background:#16a34a}
+.pill.part{background:#fff1dc;color:#8a4b00}.pill.part i{background:#d97706}
+.pill.debe{background:#fdecea;color:#9a2b0d}.pill.debe i{background:#dc2626}
+.pill.mute{color:var(--mut)}.pill.mute i{background:#c4cfcd}
+.bar{height:8px;background:#e6eceb;border-radius:99px;overflow:hidden;margin:6px 0 2px}.bar i{display:block;height:100%;background:var(--p);border-radius:99px}
+.opt{display:flex;align-items:center;gap:10px;border:1px solid var(--rule);border-radius:10px;padding:10px 12px;cursor:pointer;font-weight:500;color:var(--ink);font-size:14px}
+.opt:has(input:checked){border-color:var(--p);background:var(--pl)}.opt>input{margin:0;flex:none}.opt .who{flex:1;min-width:0}.opt small{display:block;color:var(--mut)}.opt b{white-space:nowrap}
+.acct{display:grid;gap:6px}.acct-h{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin-bottom:2px}
+.planbox{display:grid;gap:4px;margin-top:6px;font-size:13px}
+.money-big{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
+.alert{display:inline-flex;gap:6px;align-items:center;background:#fdecea;color:#9a2b0d;border-radius:999px;padding:3px 10px;font-size:12.5px;font-weight:600}
+.empty{color:var(--mut);text-align:center;padding:26px 10px}
+.list{display:flex;flex-direction:column}
+.li{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--rule)}
+.li:last-child{border-bottom:0}
+.li .t{font-weight:700;font-variant-numeric:tabular-nums;min-width:52px}
+.li .who{flex:1 1 150px;min-width:0}.li{flex-wrap:wrap}.two>*,.cards>*{min-width:0}.li .who b{display:block}.li .who small{color:var(--mut)}
+.search{max-width:380px}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--rule);margin:18px 0 16px;overflow-x:auto}
+.tabs button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;color:var(--mut);min-height:44px}
+.tabs button[aria-selected=true]{color:var(--pd);border-bottom-color:var(--p)}
+dl.dat{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 18px;margin:0}
+dl.dat div{min-width:0}dl.dat dt{font-size:12.5px;color:var(--mut);font-weight:600}dl.dat dd{margin:0;overflow-wrap:anywhere}
+/* dialogs */
+dialog{border:0;border-radius:14px;padding:0;width:min(560px,calc(100% - 24px));max-height:calc(100vh - 32px);box-shadow:0 30px 70px rgb(0 0 0/.3);color:var(--ink)}
+dialog.wide{width:min(860px,calc(100% - 24px))}
+dialog::backdrop{background:rgb(8 30 28/.45)}
+dialog form{display:flex;flex-direction:column;max-height:calc(100vh - 32px)}
+.dh{display:flex;align-items:center;gap:10px;padding:16px 20px;border-bottom:1px solid var(--rule)}
+.dh h2{flex:1}
+.db{padding:18px 20px;overflow:auto;display:grid;gap:12px}
+.df{display:flex;gap:8px;padding:14px 20px;border-top:1px solid var(--rule);flex-wrap:wrap;background:#fafcfc;border-radius:0 0 14px 14px}
+fieldset{border:1px solid var(--rule);border-radius:10px;padding:12px 14px;margin:0;display:grid;gap:12px}
+legend{font-weight:700;font-size:14px;padding:0 6px}
+.pick{position:relative}
+.pick .res{position:absolute;left:0;right:0;top:100%;z-index:5;background:#fff;border:1px solid var(--rule);border-radius:9px;box-shadow:0 12px 30px rgb(0 0 0/.12);max-height:240px;overflow:auto;margin-top:4px}
+.pick .res button{all:unset;box-sizing:border-box;display:block;width:100%;padding:9px 12px;cursor:pointer;font-size:14px}
+.pick .res button:hover,.pick .res button:focus{background:var(--pl)}
+.pick .res small{color:var(--mut)}
+.warn{background:#fff7e6;border:1px solid #f3d9a4;color:#7a4b00;border-radius:9px;padding:9px 12px;font-size:13.5px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:#102a28;color:#fff;padding:11px 18px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:60;max-width:calc(100% - 32px)}
+.toast.on{opacity:1;transform:translateX(-50%)}
+/* login */
+.login{position:fixed;inset:0;z-index:40;background:linear-gradient(160deg,var(--side),var(--p));display:grid;place-items:center;padding:20px}
+.lbox{width:min(400px,100%);background:#fff;border-radius:16px;padding:30px 26px;box-shadow:0 30px 70px rgb(0 0 0/.3)}
+.lbox .brand{padding:0 0 16px}.lbox .brand b{color:var(--ink);font-size:17px}.lbox .brand small{color:var(--mut)}
+.lbox h2{font-size:22px;margin-bottom:4px}.lbox p{margin:0 0 14px;color:var(--mut);font-size:14.5px}
+.lbox label{margin-top:10px}.lbox button.pri{width:100%;margin-top:16px;min-height:46px}
+.lbox .err{color:var(--red);font-size:14px;margin-top:10px;min-height:1em}
+.lbox .link{background:none;border:0;color:var(--p);padding:0;margin-top:6px;min-height:36px;font-weight:500}
+.loading{display:grid;place-items:center;min-height:50vh;color:var(--mut)}
+@media(max-width:1100px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:860px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  .side{position:fixed;bottom:0;top:auto;left:0;right:0;height:auto;z-index:20;flex-direction:row;padding:4px 6px calc(4px + env(safe-area-inset-bottom));box-shadow:0 -4px 16px rgb(0 0 0/.15)}
+  .side .brand,.side .me{display:none}
+  .nav{flex-direction:row;justify-content:space-around;width:100%}
+  .nav a{flex-direction:column;gap:2px;font-size:11px;padding:6px 4px;flex:1;text-align:center}
+  main{padding-bottom:96px}
+  .toast{bottom:calc(84px + env(safe-area-inset-bottom))}
+  .g2,.g3,.g4{grid-template-columns:minmax(0,1fr)}.span2{grid-column:auto}
+  dl.dat{grid-template-columns:minmax(0,1fr)}
+  .mobile-top{display:flex!important}
+}
+.mobile-top{display:none;align-items:center;gap:10px;margin:-8px 0 14px}
+.mobile-top .logo{width:34px;height:34px;border-radius:9px;background:var(--p);display:grid;place-items:center}
+.mobile-top .logo svg{width:20px;height:20px}
+@media print{.side,.banner,.mobile-top{display:none}}
+:root{--p:#1e5aa8;--pd:#174784;--pl:#e8eff9;--bg:#f3f5f8;--card:#fff;--ink:#0f1f33;--mut:#5b6879;--rule:#dde3ea;--red:#c2410c;--amb:#b45309;--blu:#2563eb;--side:#0c2547;--r:12px}
+tr.click:hover td{background:#f5f8fc}:focus-visible{outline-color:#93c5fd}
+.tb{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:600;padding:2px 9px 2px 7px;border-radius:999px;background:color-mix(in srgb,var(--tc) 12%,#fff);color:color-mix(in srgb,var(--tc) 75%,#000);white-space:nowrap}
+.tb svg{width:14px;height:14px;flex:none}
+.tsel{display:flex;flex-wrap:wrap;gap:8px}
+.tsel label{display:flex;align-items:center;gap:7px;border:1px solid var(--rule);border-radius:10px;padding:8px 12px;cursor:pointer;color:var(--ink);font-size:14px;font-weight:600;min-height:42px}
+.tsel label svg{width:18px;height:18px;color:var(--tc)}
+.tsel input{position:absolute;opacity:0;width:1px;height:1px}
+.tsel label:has(input:checked){border-color:var(--tc);background:color-mix(in srgb,var(--tc) 10%,#fff);box-shadow:0 0 0 1px var(--tc) inset}
+.tsel label:has(input:focus-visible){outline:3px solid #93c5fd}
+.resbox{border:1px solid var(--rule);border-radius:12px;padding:12px 14px;background:#fafbfd;display:grid;gap:8px}
+.resbox.ok{border-color:#9fd8b4;background:#f1faf4}.resbox.alerta{border-color:#f3cf8f;background:#fffaf0}.resbox.no{border-color:#f2b3a6;background:#fff5f3}
+.resbox .big{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.resbox dl{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:4px 16px;margin:0;font-size:13.5px}
+.resbox dl div{display:flex;justify-content:space-between;gap:8px;border-bottom:1px dashed var(--rule);padding:2px 0}.resbox dt{color:var(--mut)}.resbox dd{margin:0;font-weight:600;text-align:right}
+.resbox p{margin:0;font-size:14px}
+.rows{width:100%}.rows th{padding:4px 6px;font-size:12px}.rows td{padding:4px;border:0}.rows input{min-height:38px;padding:6px 8px}
+.rows td.x{width:40px}.rows td.x button{min-height:36px;padding:0 10px}
+.rows .num{width:92px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips button{min-height:36px;font-size:13.5px;padding:0 12px;border-radius:999px}
+.chips button[aria-pressed=true]{background:var(--pl);border-color:var(--p);color:var(--pd)}
+.filters{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}.filters select{width:auto;min-width:200px}
+.trend{width:100%;height:auto;display:block;margin:4px 0 10px}
+.trend text{font:12px Inter,system-ui,sans-serif;fill:var(--mut)}
+.trend .pt{cursor:default}.trend .pt:hover circle{r:6}
+.sts{display:flex;gap:4px;flex-wrap:wrap}
+.welcome ol{margin:8px 0 0;padding-left:20px;display:grid;gap:6px}
+.secth{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:22px 0 10px}.secth:first-child{margin-top:0}
+.ecards{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.ecard{display:grid;gap:8px;cursor:pointer}.ecard:hover{border-color:#b6c6da}.ecard b{font-size:16px}
+.ecard .st{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;text-align:center}.ecard .st div{background:var(--bg);border-radius:9px;padding:6px 4px}.ecard .st b{display:block;font-size:17px}.ecard .st span{font-size:11.5px;color:var(--mut)}
+.repov{position:fixed;inset:0;z-index:70;background:#fff;display:flex;flex-direction:column}.repbar{display:flex;gap:8px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--rule);flex-wrap:wrap}.repov iframe{flex:1;border:0;width:100%}
+.addev{min-height:44px;gap:8px;font-weight:600}.addev svg{width:18px;height:18px;color:var(--tc)}.addev:hover{border-color:var(--tc);background:color-mix(in srgb,var(--tc) 8%,#fff)}
+.note{font-size:13px;color:var(--mut);background:var(--bg);border-radius:9px;padding:9px 12px}
+@media(max-width:860px){.filters select{min-width:0;flex:1 1 160px}.rows .num{width:70px}.hm{display:none}}
+</style>
+<script src="config.js?v=1"></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="logo" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-linecap="round"><path d="M12 44a20 20 0 1 1 40 0" stroke-width="6"/><path d="M32 44 43 27" stroke-width="5"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/></symbol>
+  <symbol id="i-build" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V8l6-4v17M11 21V9l8 3v9"/><path d="M8 11v.01M8 15v.01M15 15v.01"/></symbol>
+  <symbol id="i-gauge" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3.5 17a8.5 8.5 0 1 1 17 0"/><path d="m12 17 4-6"/><path d="M3 20h18"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3.5" width="16" height="17" rx="2"/><path d="m8 12 3 3 5-6"/></symbol>
+  <symbol id="i-report" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 17v-3M12 17v-6M15 17v-4"/></symbol>
+  <symbol id="i-cog" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M21.5 12h-3M5.5 12h-3M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1M18.7 18.7l-2.1-2.1M7.4 7.4 5.3 5.3"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></symbol>
+  <symbol id="i-noise" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></symbol>
+  <symbol id="i-vib" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h3l2-6 3 12 3-12 3 12 2-6h4"/></symbol>
+  <symbol id="i-fire" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21c4 0 7-2.7 7-6.8 0-4.4-3.6-6.6-4.6-10.2-2.2 1.6-3 3.8-3 5.6-1-.8-1.6-2-1.7-3.2C7.4 8.3 5 10.9 5 14.2 5 18.3 8 21 12 21z"/></symbol>
+  <symbol id="i-other" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 3v9.5a4 4 0 1 0 4 0V3z"/><path d="M10 7h4"/></symbol>
+</svg>
+
+<div class="login" id="login" hidden role="dialog" aria-modal="true" aria-labelledby="lTit">
+  <form class="lbox" id="lform">
+    <div class="brand"><span class="logo"><svg style="color:#fff"><use href="#logo"/></svg></span><div><b class="cfgName">Mediciones Ocupacionales</b><small>Higiene industrial y medio ambiente</small></div></div>
+    <h2 id="lTit">Iniciar sesión</h2>
+    <p id="lSub">Acceso solo para personal autorizado.</p>
+    <label id="lMailL">Correo<input id="lMail" type="email" autocomplete="username" required></label>
+    <label id="lPassL">Contraseña<input id="lPass" type="password" autocomplete="current-password" minlength="6"></label>
+    <button class="pri" id="lBtn" type="submit">Entrar</button>
+    <div class="err" id="lErr" role="alert"></div>
+    <button type="button" class="link" id="lForgot">¿Olvidaste tu contraseña?</button>
+  </form>
+</div>
+
+<div class="app" id="app" hidden>
+  <aside class="side">
+    <div class="brand"><span class="logo"><svg style="color:#fff"><use href="#logo"/></svg></span><div><b class="cfgName">Mediciones Ocupacionales</b><small>Higiene industrial</small></div></div>
+    <nav class="nav" aria-label="Secciones">
+      <a href="#empresas" data-v="empresas"><svg><use href="#i-build"/></svg>Empresas</a>
+      <a href="#inicio" data-v="inicio"><svg><use href="#i-home"/></svg>Resumen</a>
+      <a href="#mediciones" data-v="mediciones"><svg><use href="#i-gauge"/></svg>Mediciones</a>
+      <a href="#seguimiento" data-v="seguimiento"><svg><use href="#i-check"/></svg>Seguimiento</a>
+      <a href="#informes" data-v="informes"><svg><use href="#i-report"/></svg>Informes</a>
+      <a href="#ajustes" data-v="ajustes"><svg><use href="#i-cog"/></svg>Ajustes</a>
+    </nav>
+    <div class="me"><span id="whoMail"></span><button type="button" id="logout">Cerrar sesión</button></div>
+  </aside>
+  <main>
+    <div class="mobile-top"><span class="logo"><svg style="color:#fff"><use href="#logo"/></svg></span><b class="cfgName">Mediciones Ocupacionales</b></div>
+    <div class="banner" id="banner" hidden></div>
+    <div id="view"><div class="loading">Cargando…</div></div>
+  </main>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+'use strict';
+/* ================= utilidades ================= */
+const CFG=window.MED_CONFIG||{};
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const num=v=>{const n=parseFloat(String(v??'').replace(',','.'));return isFinite(n)?n:0};
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const pd=s=>{const[y,m,d]=String(s).split('-');return new Date(+y,(+m)-1,+d)};
+const today=()=>iso(new Date());
+const addD=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return iso(d)};
+const addMo=(s,n)=>{const d=pd(s),day=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+n);const last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();d.setDate(Math.min(day,last));return iso(d)};
+const diasA=s=>Math.round((pd(s)-pd(today()))/864e5);
+const fmtD=(s,o={day:'numeric',month:'short',year:'numeric'})=>s?pd(s).toLocaleDateString('es',o):'';
+const fmtN=(n,d=1)=>Number(n||0).toLocaleString('es-BO',{minimumFractionDigits:d,maximumFractionDigits:d});
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2800)};
+const loadScript=src=>new Promise((res,rej)=>{const t=document.createElement('script');t.src=src;t.onload=res;t.onerror=()=>rej(new Error('No se pudo cargar '+src));document.head.append(t)});
+const digits=s=>String(s||'').replace(/\D/g,'');
+/* lista de números escrita a mano: separados por espacios, saltos de línea o punto y coma (la coma sola es decimal) */
+const nums=s=>String(s||'').trim().split(/[\s;]+/).flatMap(t=>(t.match(/,/g)||[]).length>1?t.split(','):[t]).map(t=>t.replace(',','.')).filter(t=>t!=='').map(Number).filter(n=>isFinite(n)&&n>=0);
+const hrs=h=>!isFinite(h)?'—':h>=24?'más de 24 h':h>=1?fmtN(h,1)+' h':fmtN(h*60,0)+' min';
+const cuando=s=>{const d=diasA(s);return d===0?'hoy':d===1?'mañana':d===-1?'ayer':d>0?'en '+d+' días':'hace '+(-d)+' días'};
+
+/* ================= datos ================= */
+const COLS=['empresas','puestos','mediciones','equipos','acciones','ajustes'];
+const LSK='medic-v1-';
+const DB={empresas:[],puestos:[],mediciones:[],equipos:[],acciones:[],ajustes:[]};
+let sb=null,me=null,live=null;
+const TIPOS={
+  ilum:{n:'Iluminación',c:'#ca8a04',ic:'i-sun',eq:'Luxómetro'},
+  ruido:{n:'Ruido',c:'#2563eb',ic:'i-noise',eq:'Sonómetro / dosímetro'},
+  vib:{n:'Vibración',c:'#7c3aed',ic:'i-vib',eq:'Vibrómetro / acelerómetro'},
+  fuego:{n:'Carga de fuego',c:'#ea580c',ic:'i-fire',eq:'Balanza / inventario'},
+  otro:{n:'Otra medición',c:'#64748b',ic:'i-other',eq:'Otro'}};
+const TK=Object.keys(TIPOS);
+const DEF={id:'general',nombre:CFG.nombre||'Mediciones Ocupacionales',responsable:'',profesion:'',registro:'',telefono:'',correo:'',direccion:'',ciudad:'Cochabamba',color:CFG.color||'#1e5aa8',ultInf:0,
+  tareas:[['Pasillos y áreas de circulación',100],['Almacenes y depósitos',200],['Trabajo basto o manual simple',300],['Oficina: trabajo general',300],['Oficina: lectura, escritura y computadora',500],['Trabajo de precisión media',500],['Trabajo de precisión fina',750],['Trabajo muy fino / control de calidad',1000]],
+  unifMin:0.5,rCrit:85,rQ:3,rAcc:80,rPico:140,vMbA:2.5,vMbL:5,vCeA:0.5,vCeL:1.15,fBajo:850,fMedio:3400,
+  materiales:[['Madera',18.4],['Papel y cartón',16.7],['Textiles (algodón)',16.7],['Plástico (polietileno)',43],['PVC',18],['Caucho',37],['Gasolina',44],['Diésel',43],['GLP',46],['Alcohol etílico',27]],
+  otros:[['Temperatura','°C'],['Humedad relativa','%'],['Velocidad del aire','m/s'],['Polvo respirable','mg/m³'],['Monóxido de carbono (CO)','ppm'],['Dióxido de carbono (CO₂)','ppm']],
+  frec:{ilum:12,ruido:12,vib:12,fuego:12,otro:12},
+  marco:'Los valores de referencia usados en este informe fueron configurados por el responsable técnico y deben corresponder a la normativa boliviana vigente en higiene y seguridad ocupacional, a las normas técnicas aplicables y a los requisitos específicos de la empresa.',
+  metodo:{ilum:'Se midió la iluminancia (lux) con luxómetro a la altura del plano de trabajo, en varios puntos de cada puesto. Se calcula el promedio, el mínimo y la uniformidad (mínimo ÷ promedio) y se compara el promedio con el nivel requerido para la tarea.',
+    ruido:'Se midió el nivel sonoro continuo equivalente (LAeq, dB(A)) con sonómetro o dosímetro a la altura del oído del trabajador, en cada periodo de la jornada. Con los tiempos de exposición se calcula la dosis de ruido y el nivel equivalente para 8 horas.',
+    vib:'Se midió la aceleración ponderada en frecuencia (m/s²) en los tres ejes. Para mano-brazo se usa el valor total de los tres ejes; para cuerpo entero, el mayor de los ejes (x e y multiplicados por 1,4). Con el tiempo de exposición diario se calcula A(8).',
+    fuego:'Se inventariaron los materiales combustibles del sector (masa en kg) con su poder calorífico (MJ/kg). La carga de fuego es la suma de masa × poder calorífico dividida entre la superficie del sector (MJ/m²); también se expresa en kg de madera equivalente por m².',
+    otro:'Medición directa del parámetro indicado, comparada con el valor de referencia establecido.'}};
+const A=()=>{const s=DB.ajustes.find(x=>x.id==='general')||{};return {...DEF,...s,frec:{...DEF.frec,...(s.frec||{})},metodo:{...DEF.metodo,...(s.metodo||{})}}};
+const EMP=id=>DB.empresas.find(x=>x.id===id),PUE=id=>DB.puestos.find(x=>x.id===id),EQU=id=>DB.equipos.find(x=>x.id===id),MED=id=>DB.mediciones.find(x=>x.id===id);
+const empN=id=>EMP(id)?.nombre||'(empresa eliminada)';
+const pueN=id=>{const p=PUE(id);return p?(p.area?p.area+' · ':'')+p.nombre:'(puesto eliminado)'};
+const puestosDe=eid=>DB.puestos.filter(p=>p.empresaId===eid).sort((a,b)=>(a.area||'').localeCompare(b.area||'')||(a.nombre||'').localeCompare(b.nombre||''));
+const tb=t=>{const x=TIPOS[t]||TIPOS.otro;return `<span class="tb" style="--tc:${x.c}"><svg><use href="#${x.ic}"/></svg>${esc(x.n)}</span>`};
+const tNom=m=>m.tipo==='otro'&&m.datos?.param?m.datos.param:(TIPOS[m.tipo]||TIPOS.otro).n;
+
+async function loadCol(c){
+  if(sb){const{data,error}=await sb.from(c).select('data');if(error)throw error;DB[c]=data.map(r=>r.data).filter(Boolean)}
+  else{try{DB[c]=JSON.parse(localStorage.getItem(LSK+c)||'[]')}catch{DB[c]=[]}}
+}
+const loadAll=()=>Promise.all(COLS.map(loadCol));
+async function save(c,o){o.upd=Date.now();if(me?.email)o.por=me.email;
+  if(sb){const{error}=await sb.from(c).upsert({id:o.id,data:o,updated_at:new Date().toISOString()});if(error)throw error}
+  const L=DB[c],i=L.findIndex(x=>x.id===o.id);if(i<0)L.push(o);else L[i]=o;
+  if(!sb)try{localStorage.setItem(LSK+c,JSON.stringify(L))}catch{}return o}
+async function del(c,id){if(sb){const{error}=await sb.from(c).delete().eq('id',id);if(error)throw error}
+  DB[c]=DB[c].filter(x=>x.id!==id);if(!sb)try{localStorage.setItem(LSK+c,JSON.stringify(DB[c]))}catch{}}
+async function guard(fn,ok){try{const r=await fn();if(ok)toast(ok);return r}catch(e){console.error(e);toast('No se pudo guardar: '+(e?.message||e));throw e}}
+
+/* ================= cálculos ================= */
+/* límites que se guardan con cada medición, para que un informe antiguo no cambie si luego se ajustan los valores */
+const REFK={ilum:['unifMin'],ruido:['rCrit','rQ','rAcc','rPico'],vib:['vMbA','vMbL','vCeA','vCeL'],fuego:['fBajo','fMedio'],otro:[]};
+const refOf=t=>{const a=A();return Object.fromEntries((REFK[t]||[]).map(k=>[k,a[k]]))};
+const NIV={ok:['Cumple','ok'],alerta:['Atención','part'],no:['No cumple','debe']};
+const NIVF={ok:['Riesgo bajo','ok'],alerta:['Riesgo medio','part'],no:['Riesgo alto','debe']};
+const nivTxt=(t,n)=>((t==='fuego'?NIVF:NIV)[n]||['Sin referencia'])[0];
+const pillN=(t,n)=>{const x=(t==='fuego'?NIVF:NIV)[n];return x?`<span class="pill ${x[1]}"><i></i>${x[0]}</span>`:'<span class="pill mute"><i></i>Sin referencia</span>'};
+const pillM=m=>pillN(m.tipo,m.res?.nivel);
+
+function calc(tipo,d,ref){const a={...A(),...(ref||d?.ref||{})};d=d||{};
+  if(tipo==='ilum'){const v=nums(d.puntos);if(!v.length)return null;
+    const prom=v.reduce((x,y)=>x+y,0)/v.length,min=Math.min(...v),max=Math.max(...v),unif=prom?min/prom:0,req=num(d.req),um=num(a.unifMin);
+    const nivel=req?(prom<req?'no':(um&&unif<um?'alerta':'ok')):'';
+    const msg=!req?'Indica el nivel requerido para la tarea para poder evaluar.':prom<req?`El promedio (${fmtN(prom,0)} lux) está por debajo de los ${fmtN(req,0)} lux requeridos: faltan ${fmtN(req-prom,0)} lux.`:nivel==='alerta'?`El promedio cumple, pero la iluminación es poco pareja: uniformidad ${fmtN(unif,2)} (mínimo recomendado ${fmtN(um,2)}).`:`El promedio (${fmtN(prom,0)} lux) cumple con los ${fmtN(req,0)} lux requeridos.`;
+    return {main:prom,txt:fmtN(prom,0)+' lux',lim:req?'≥ '+fmtN(req,0)+' lux':'—',limV:req||null,unidad:'lux',nivel,msg,n:v.length,prom,min,max,unif,req,
+      det:[['Puntos medidos',v.length],['Promedio',fmtN(prom,0)+' lux'],['Mínimo',fmtN(min,0)+' lux'],['Máximo',fmtN(max,0)+' lux'],['Uniformidad (mín ÷ prom)',fmtN(unif,2)],['Nivel requerido',req?fmtN(req,0)+' lux':'sin definir']]}}
+  if(tipo==='ruido'){const P=(d.per||[]).map(p=>({desc:p.desc||'',L:num(p.L),h:num(p.h)})).filter(p=>p.L>0&&p.h>0);if(!P.length)return null;
+    const Lc=num(a.rCrit)||85,q=num(a.rQ)||3,T=L=>8/Math.pow(2,(L-Lc)/q);
+    const D=P.reduce((s,p)=>s+p.h/T(p.L),0),L8=Lc+q*Math.log2(D),te=P.reduce((s,p)=>s+p.h,0),pico=num(d.pico),pk=num(a.rPico);
+    const nivel=D>1||(pico&&pk&&pico>pk)?'no':L8>=num(a.rAcc)?'alerta':'ok';
+    const msg=D>1?`La dosis es ${fmtN(D*100,0)} %: supera el 100 % permitido. El trabajador recibe más ruido del admisible para su jornada.`:pico&&pk&&pico>pk?`El pico (${fmtN(pico,0)} dB(C)) supera el máximo de ${fmtN(pk,0)} dB(C).`:nivel==='alerta'?`Dosis ${fmtN(D*100,0)} %: cumple, pero el nivel de 8 h (${fmtN(L8,1)} dB(A)) pasa el nivel de acción de ${fmtN(a.rAcc,0)} dB(A).`:`Dosis ${fmtN(D*100,0)} %: dentro de lo permitido.`;
+    return {main:L8,txt:fmtN(L8,1)+' dB(A)',lim:fmtN(Lc,0)+' dB(A) · 8 h',limV:Lc,unidad:'dB(A)',nivel,msg,L8,dosis:D,te,pico,
+      det:[['Tiempo de exposición',fmtN(te,1)+' h'],['Dosis',fmtN(D*100,0)+' %'],['Nivel equivalente 8 h',fmtN(L8,1)+' dB(A)'],['Pico',pico?fmtN(pico,0)+' dB(C)':'—'],...P.map((p,i)=>[(p.desc||'Periodo '+(i+1))+': tiempo permitido',hrs(T(p.L))])]}}
+  if(tipo==='vib'){const mb=d.cat!=='ce';const O=(d.ops||[]).map(o=>({desc:o.desc||'',ax:num(o.ax),ay:num(o.ay),az:num(o.az),h:num(o.h)})).filter(o=>(o.ax||o.ay||o.az)&&o.h>0);if(!O.length)return null;
+    const ai=o=>mb?Math.hypot(o.ax,o.ay,o.az):Math.max(1.4*o.ax,1.4*o.ay,o.az);
+    const A8=Math.sqrt(O.reduce((s,o)=>s+Math.pow(ai(o)*Math.sqrt(o.h/8),2),0)),acc=num(mb?a.vMbA:a.vCeA),lim=num(mb?a.vMbL:a.vCeL);
+    const nivel=A8>lim?'no':A8>acc?'alerta':'ok';
+    const msg=nivel==='no'?`A(8) = ${fmtN(A8,2)} m/s²: supera el valor límite de ${fmtN(lim,2)} m/s².`:nivel==='alerta'?`A(8) = ${fmtN(A8,2)} m/s²: no pasa el límite, pero supera el valor de acción (${fmtN(acc,2)} m/s²).`:`A(8) = ${fmtN(A8,2)} m/s²: por debajo del valor de acción.`;
+    return {main:A8,txt:fmtN(A8,2)+' m/s²',lim:'acción '+fmtN(acc,2)+' · límite '+fmtN(lim,2),limV:lim,unidad:'m/s²',nivel,msg,A8,acc,limite:lim,mb,
+      det:[['Tipo',mb?'Mano-brazo':'Cuerpo entero'],...O.map((o,i)=>[(o.desc||'Operación '+(i+1)),fmtN(ai(o),2)+' m/s² · '+fmtN(o.h,1)+' h']),['A(8)',fmtN(A8,2)+' m/s²'],['Valor de acción',fmtN(acc,2)+' m/s²'],['Valor límite',fmtN(lim,2)+' m/s²']]}}
+  if(tipo==='fuego'){const S=num(d.area),M=(d.mat||[]).map(x=>({desc:x.desc||'',kg:num(x.kg),pc:num(x.pc)})).filter(x=>x.kg>0&&x.pc>0);if(!S||!M.length)return null;
+    const Q=M.reduce((s,x)=>s+x.kg*x.pc,0),qf=Q/S,mad=qf/18.4,b=num(a.fBajo),m=num(a.fMedio);
+    const nivel=qf<=b?'ok':qf<=m?'alerta':'no';
+    const msg=`Carga de fuego ${fmtN(qf,0)} MJ/m² (${fmtN(mad,1)} kg de madera por m²): ${nivTxt('fuego',nivel).toLowerCase()}.`;
+    return {main:qf,txt:fmtN(qf,0)+' MJ/m²',lim:'bajo ≤ '+fmtN(b,0)+' · medio ≤ '+fmtN(m,0),limV:b,unidad:'MJ/m²',nivel,msg,Q,qf,mad,S,
+      det:[['Superficie',fmtN(S,1)+' m²'],['Carga total',fmtN(Q,0)+' MJ'],['Carga de fuego',fmtN(qf,0)+' MJ/m²'],['Madera equivalente',fmtN(mad,1)+' kg/m²'],...M.map(x=>[x.desc||'Material',fmtN(x.kg,0)+' kg × '+fmtN(x.pc,1)+' MJ/kg'])]}}
+  {if(String(d.valor??'').trim()==='')return null;const v=num(d.valor),u=d.unidad||'',hay=String(d.lim??'').trim()!=='',l=num(d.lim),mx=d.sentido!=='min';
+    const nivel=!hay?'':(mx?v<=l:v>=l)?'ok':'no';
+    const msg=!hay?'Sin valor de referencia: se registra solo el valor medido.':nivel==='ok'?'El valor está dentro de la referencia.':`El valor ${mx?'supera el máximo':'está por debajo del mínimo'} de referencia.`;
+    return {main:v,txt:fmtN(v,v%1?2:0)+' '+u,lim:hay?(mx?'≤ ':'≥ ')+fmtN(l,l%1?2:0)+' '+u:'—',limV:hay?l:null,unidad:u,nivel,msg,v,
+      det:[['Parámetro',d.param||'—'],['Valor',fmtN(v,v%1?2:0)+' '+u],['Referencia',hay?(mx?'máximo ':'mínimo ')+fmtN(l,l%1?2:0)+' '+u:'—']]}}
+}
+/* situación actual: la última medición de cada puesto y tipo (en "otras", por parámetro) */
+const mkey=m=>m.puestoId+'|'+m.tipo+'|'+(m.tipo==='otro'?(m.datos?.param||''):'');
+function actuales(L=DB.mediciones){const o={};for(const m of L){const k=mkey(m),x=o[k];if(!x||(m.fecha||'')>(x.fecha||'')||((m.fecha||'')===(x.fecha||'')&&(m.upd||0)>(x.upd||0)))o[k]=m}return Object.values(o)}
+const ordM=(a,b)=>(b.fecha||'').localeCompare(a.fecha||'')||(b.upd||0)-(a.upd||0);
+const ACCE={pendiente:['Pendiente','debe'],proceso:['En proceso','part'],hecha:['Realizada','ok']};
+const accVenc=x=>x.estado!=='hecha'&&x.limite&&x.limite<today();
+const pillA=x=>{const e=ACCE[x.estado]||ACCE.pendiente;return accVenc(x)?'<span class="pill debe"><i></i>Vencida</span>':`<span class="pill ${e[1]}"><i></i>${e[0]}</span>`};
+const calEst=q=>!q.vence?['Sin fecha','mute']:q.vence<today()?['Calibración vencida','debe']:diasA(q.vence)<=60?['Vence '+cuando(q.vence),'part']:['Vigente','ok'];
+
+
+/* ================= navegación ================= */
+const V={};let route='inicio',rparam='',pending=false;
+const NAVP={empresa:'empresas',puesto:'empresas',equipos:'ajustes'};
+function go(h){if(location.hash!=='#'+h)location.hash=h;else render()}
+function render(){const h=location.hash.slice(1)||'empresas';[route,rparam]=h.split('/');if(!V[route]){route='empresas';rparam=''}
+  const cur=NAVP[route]||route;for(const a of $$('.nav a')){if(a.dataset.v===cur)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
+  const y=route+rparam===render.last?scrollY:0;render.last=route+rparam;
+  $('#view').innerHTML=V[route](rparam);pending=false;if(V[route].after)V[route].after(rparam);window.scrollTo(0,y)}
+addEventListener('hashchange',render);
+const busy=()=>!!document.querySelector('dialog[open]')||(document.activeElement&&$('#view').contains(document.activeElement)&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
+function refresh(){if(busy()){pending=true;return}render()}
+document.addEventListener('focusout',()=>setTimeout(()=>{if(pending&&!busy())render()},50));
+function applyBrand(){const a=A();for(const e of $$('.cfgName'))e.textContent=a.nombre;document.title=a.nombre;
+  if(/^#[0-9a-f]{6}$/i.test(a.color||'')){const r=document.documentElement.style;r.setProperty('--p',a.color);r.setProperty('--pd',shade(a.color,-.25));r.setProperty('--pl',shade(a.color,.9));r.setProperty('--side',shade(a.color,-.6));const m=document.querySelector('meta[name=theme-color]');if(m)m.content=a.color}}
+function shade(h,f){const n=parseInt(h.slice(1),16),c=[n>>16,(n>>8)&255,n&255].map(v=>Math.round(f<0?v*(1+f):v+(255-v)*f));return '#'+c.map(v=>pad(v.toString(16))).join('')}
+
+/* ================= diálogos ================= */
+function modal({title,body,wide,save,saveLabel='Guardar',extra='',onOpen}){
+  const d=document.createElement('dialog');if(wide)d.classList.add('wide');
+  d.innerHTML=`<form novalidate><div class="dh"><h2>${esc(title)}</h2><button type="button" class="ghost sm" data-x aria-label="Cerrar">✕</button></div><div class="db">${body}</div><div class="df">${extra}<span class="sp"></span><button type="button" data-x>Cancelar</button>${save?`<button class="pri" type="submit">${esc(saveLabel)}</button>`:''}</div></form>`;
+  document.body.append(d);const f=$('form',d);
+  d.addEventListener('close',()=>{d.remove();if(pending)refresh()});
+  d.addEventListener('click',e=>{if(e.target.closest('[data-x]'))d.close()});
+  f.addEventListener('submit',async e=>{e.preventDefault();if(!save)return;const b=$('button[type=submit]',f);
+    for(const r of $$('[required]',f))if(!r.closest('[hidden]')&&!String(r.value).trim()){r.focus();toast('Completa los campos obligatorios');return}
+    b.disabled=true;try{const ok=await save(f,d);if(ok!==false)d.close()}catch(err){}finally{b.disabled=false}});
+  d.showModal();if(onOpen)onOpen(f,d);const first=$('input:not([type=hidden]):not([type=radio]),select,textarea',f);if(first)setTimeout(()=>{if(!d.contains(document.activeElement)||document.activeElement===d)first.focus()},30);return d}
+const val=(f,n)=>{const e=f.elements[n];return e?String(e.value).trim():''};
+const opts=(L,sel)=>L.map(([v,t])=>`<option value="${esc(v)}"${String(v)===String(sel??'')?' selected':''}>${esc(t)}</option>`).join('');
+
+/* --- empresa --- */
+function empDialog(e0){const isNew=!e0;const e={id:'e'+uid(),creado:today(),...(e0||{})};
+  modal({title:isNew?'Nueva empresa':'Editar empresa',wide:true,body:`<div class="g g2">
+    <label class="span2">Razón social *<input name="nombre" required value="${esc(e.nombre)}"></label>
+    <label>NIT<input name="nit" inputmode="numeric" value="${esc(e.nit)}"></label>
+    <label>Rubro / actividad<input name="rubro" value="${esc(e.rubro)}" placeholder="Ej.: alimentos, metalmecánica"></label>
+    <label class="span2">Dirección<input name="direccion" value="${esc(e.direccion)}"></label>
+    <label>Ciudad<input name="ciudad" value="${esc(e.ciudad??A().ciudad)}"></label>
+    <label>Nº de trabajadores<input name="trab" inputmode="numeric" value="${esc(e.trab)}"></label>
+    <label>Persona de contacto<input name="contacto" value="${esc(e.contacto)}"></label>
+    <label>Cargo<input name="cargo" value="${esc(e.cargo)}" placeholder="Ej.: Responsable de seguridad"></label>
+    <label>Teléfono<input name="telefono" type="tel" value="${esc(e.telefono)}"></label>
+    <label>Correo<input name="correo" type="email" value="${esc(e.correo)}"></label>
+    <label class="span2">Notas<textarea name="notas">${esc(e.notas)}</textarea></label></div>`,
+    save:async f=>{for(const k of ['nombre','nit','rubro','direccion','ciudad','trab','contacto','cargo','telefono','correo','notas'])e[k]=val(f,k);
+      await guard(()=>save('empresas',e),isNew?'Empresa registrada':'Cambios guardados');if(isNew)go('empresa/'+e.id);else render()}})}
+async function delEmp(id){const P=DB.puestos.filter(p=>p.empresaId===id),M=DB.mediciones.filter(m=>m.empresaId===id),X=DB.acciones.filter(a=>a.empresaId===id);
+  if(!confirm(`¿Eliminar ${empN(id)}?\n\nTambién se eliminarán ${P.length} puestos, ${M.length} mediciones y ${X.length} acciones. No se puede deshacer.`))return;
+  await guard(async()=>{for(const x of X)await del('acciones',x.id);for(const m of M)await del('mediciones',m.id);for(const p of P)await del('puestos',p.id);await del('empresas',id)},'Empresa eliminada');go('empresas')}
+
+/* --- puesto o área --- */
+function pueDialog(p0,eid){const isNew=!p0;const p={id:'u'+uid(),empresaId:eid,...(p0||{})};
+  const areas=[...new Set(DB.puestos.filter(x=>x.empresaId===p.empresaId).map(x=>x.area).filter(Boolean))];
+  modal({title:isNew?'Nuevo puesto o área':'Editar puesto',body:`<p class="mut small" style="margin:0">${esc(empN(p.empresaId))}</p><div class="g g2">
+    <label>Área / sección<input name="area" list="dlAreas" value="${esc(p.area)}" placeholder="Ej.: Producción"><datalist id="dlAreas">${areas.map(a=>`<option value="${esc(a)}">`).join('')}</datalist></label>
+    <label>Puesto o sector *<input name="nombre" required value="${esc(p.nombre)}" placeholder="Ej.: Operador de envasadora"></label>
+    <label>Trabajadores expuestos<input name="trab" inputmode="numeric" value="${esc(p.trab)}"></label>
+    <label>Jornada (horas)<input name="jornada" inputmode="decimal" value="${esc(p.jornada??8)}"></label>
+    <label class="span2">Tarea o actividad<textarea name="desc" placeholder="Qué hace el trabajador, máquinas o herramientas que usa">${esc(p.desc)}</textarea></label></div>`,
+    save:async f=>{for(const k of ['area','nombre','trab','jornada','desc'])p[k]=val(f,k);await guard(()=>save('puestos',p),isNew?'Puesto agregado: ahora añade sus evaluaciones':'Cambios guardados');if(isNew)go('puesto/'+p.id);else render()}})}
+async function delPue(id){const M=DB.mediciones.filter(m=>m.puestoId===id);if(!confirm(`¿Eliminar el puesto ${pueN(id)}${M.length?` y sus ${M.length} mediciones`:''}?`))return;const eid=PUE(id)?.empresaId;
+  await guard(async()=>{for(const m of M)await del('mediciones',m.id);for(const x of DB.acciones.filter(a=>a.puestoId===id))await del('acciones',x.id);await del('puestos',id)},'Puesto eliminado');go('empresa/'+eid)}
+
+/* --- equipo de medición --- */
+function eqDialog(q0){const isNew=!q0;const q={id:'q'+uid(),tipo:'ilum',...(q0||{})};
+  modal({title:isNew?'Nuevo equipo':'Editar equipo',body:`<div class="g g2">
+    <label class="span2">Equipo *<input name="nombre" required value="${esc(q.nombre)}" placeholder="Ej.: Luxómetro digital"></label>
+    <label>Se usa para<select name="tipo">${opts(TK.map(t=>[t,TIPOS[t].n]),q.tipo)}</select></label>
+    <label>Marca<input name="marca" value="${esc(q.marca)}"></label>
+    <label>Modelo<input name="modelo" value="${esc(q.modelo)}"></label>
+    <label>Nº de serie<input name="serie" value="${esc(q.serie)}"></label>
+    <label>Última calibración<input name="cal" type="date" value="${esc(q.cal)}"></label>
+    <label>Calibración vigente hasta<input name="vence" type="date" value="${esc(q.vence)}"></label>
+    <label class="span2">Certificado / laboratorio<input name="cert" value="${esc(q.cert)}" placeholder="Nº de certificado y laboratorio"></label></div>`,
+    extra:isNew?'':'<button type="button" class="danger" data-del>Eliminar</button>',
+    onOpen:(f,d)=>{const b=$('[data-del]',f);if(b)b.onclick=async()=>{if(!confirm('¿Eliminar este equipo? Las mediciones ya registradas lo seguirán nombrando.'))return;await guard(()=>del('equipos',q.id),'Equipo eliminado');d.close();render()};
+      f.elements.cal.onchange=()=>{if(f.elements.cal.value&&!f.elements.vence.value)f.elements.vence.value=addMo(f.elements.cal.value,12)}},
+    save:async f=>{for(const k of ['nombre','tipo','marca','modelo','serie','cal','vence','cert'])q[k]=val(f,k);await guard(()=>save('equipos',q),isNew?'Equipo agregado':'Cambios guardados');render()}})}
+const eqNom=q=>q?[q.nombre,[q.marca,q.modelo].filter(Boolean).join(' ')].filter(Boolean).join(' · '):'';
+
+/* --- acción correctiva --- */
+function accDialog(x0={}){const isNew=!x0.id;const x={id:'a'+uid(),estado:'pendiente',creado:today(),limite:addD(today(),30),...x0};
+  const emps=DB.empresas.slice().sort((a,b)=>a.nombre.localeCompare(b.nombre));const m=MED(x.medicionId);
+  modal({title:isNew?'Nueva acción correctiva':'Acción correctiva',body:`<div class="g g2">
+    <label>Empresa *<select name="empresaId" required><option value="">Elegir…</option>${opts(emps.map(e=>[e.id,e.nombre]),x.empresaId)}</select></label>
+    <label>Puesto o área<select name="puestoId"></select></label>
+    ${m?`<div class="span2 note">Por la medición de ${esc(tNom(m))} del ${esc(fmtD(m.fecha))}: ${esc(m.res?.txt||'')} (${esc(nivTxt(m.tipo,m.res?.nivel))})</div>`:''}
+    <label class="span2">Acción a realizar *<textarea name="desc" required placeholder="Ej.: Cambiar luminarias del área de envasado por LED de mayor potencia">${esc(x.desc)}</textarea></label>
+    <label>Responsable (en la empresa)<input name="resp" value="${esc(x.resp)}"></label>
+    <label>Fecha límite<input name="limite" type="date" value="${esc(x.limite)}"></label>
+    <label>Estado<select name="estado">${opts(Object.entries(ACCE).map(([k,v])=>[k,v[0]]),x.estado)}</select></label>
+    <label>Fecha de cierre<input name="cierre" type="date" value="${esc(x.cierre)}"></label>
+    <label class="span2">Seguimiento / verificación<textarea name="verif" placeholder="Qué se hizo, quién lo verificó, nueva medición…">${esc(x.verif)}</textarea></label></div>`,
+    extra:isNew?'':'<button type="button" class="danger" data-del>Eliminar</button>',
+    onOpen:(f,d)=>{const fill=()=>{f.elements.puestoId.innerHTML='<option value="">Toda la empresa</option>'+opts(puestosDe(f.elements.empresaId.value).map(p=>[p.id,pueN(p.id)]),x.puestoId)};fill();f.elements.empresaId.onchange=fill;
+      f.elements.estado.onchange=()=>{if(f.elements.estado.value==='hecha'&&!f.elements.cierre.value)f.elements.cierre.value=today()};
+      const b=$('[data-del]',f);if(b)b.onclick=async()=>{if(!confirm('¿Eliminar esta acción?'))return;await guard(()=>del('acciones',x.id),'Acción eliminada');d.close();render()}},
+    save:async f=>{for(const k of ['empresaId','puestoId','desc','resp','limite','estado','cierre','verif'])x[k]=val(f,k);if(x.estado==='hecha'&&!x.cierre)x.cierre=today();
+      await guard(()=>save('acciones',x),isNew?'Acción registrada':'Cambios guardados');render()}})}
+
+
+/* --- medición --- */
+const RC={ruido:['per',[['desc','Actividad o periodo'],['L','LAeq dB(A)','num'],['h','Horas','num']]],
+  vib:['ops',[['desc','Herramienta u operación'],['ax','Eje X','num'],['ay','Eje Y','num'],['az','Eje Z','num'],['h','Horas','num']]],
+  fuego:['mat',[['desc','Material','','list="dlMat"'],['kg','Masa (kg)','num'],['pc','MJ/kg','num']]]};
+const rowTR=(cols,r={})=>`<tr data-row>${cols.map(c=>`<td><input data-k="${c[0]}"${c[2]?` class="${c[2]}" inputmode="decimal"`:''} ${c[3]||''} value="${esc(r[c[0]]??'')}" aria-label="${esc(c[1])}"></td>`).join('')}<td class="x"><button type="button" class="ghost" data-delrow aria-label="Quitar fila">✕</button></td></tr>`;
+function rowsHTML(t,rows){const[name,cols]=RC[t];if(!rows||!rows.length)rows=[{}];
+  return `<div class="tw"><table class="rows" data-rows="${name}"><thead><tr>${cols.map(c=>`<th>${esc(c[1])}</th>`).join('')}<th></th></tr></thead><tbody>${rows.map(r=>rowTR(cols,r)).join('')}</tbody></table></div><div><button type="button" class="sm" data-addrow="${t}">+ Agregar fila</button></div>`}
+const readRows=(f,name)=>$$(`table[data-rows=${name}] tr[data-row]`,f).map(tr=>Object.fromEntries($$('input',tr).map(i=>[i.dataset.k,i.value.trim()]))).filter(r=>Object.values(r).some(v=>v!==''));
+const HINT={ilum:'Mide en varios puntos del plano de trabajo (escritorio, mesa, máquina). El sistema calcula promedio, mínimo y uniformidad.',
+  ruido:'Una fila por cada actividad de la jornada, con su nivel y cuántas horas dura. Si usaste dosímetro toda la jornada, una sola fila.',
+  vib:'Aceleración ponderada en m/s² por eje y horas de uso al día de cada herramienta o vehículo.',
+  fuego:'Anota los materiales que se pueden quemar en el sector, con su masa aproximada. El poder calorífico se completa solo para los materiales de la lista.',
+  otro:'Para temperatura, humedad, polvo, gases u otro parámetro. Si no hay referencia, deja ese campo vacío.'};
+const SUG={ilum:'Ej.: Aumentar la iluminación general o agregar iluminación localizada en el puesto; limpiar o cambiar luminarias.',
+  ruido:'Ej.: Dotar y exigir protección auditiva, reducir el tiempo de exposición, aislar o dar mantenimiento a la fuente de ruido.',
+  vib:'Ej.: Usar herramientas con sistema antivibración, guantes antivibración, rotar al personal y limitar el tiempo de uso.',
+  fuego:'Ej.: Reducir el material combustible almacenado, ordenar el depósito y verificar extintores y señalización.',
+  otro:'Ej.: Medidas para corregir el valor fuera de referencia.'};
+function tipoFields(t,d){const a=A();
+  if(t==='ilum'){const known=a.tareas.some(x=>x[0]===d.tarea),sel=d.tarea?(known?d.tarea:'__otra'):a.tareas[0]?.[0];const req=d.req??(a.tareas.find(x=>x[0]===sel)?.[1]??'');
+    return `<div class="g g2"><label>Tarea visual<select name="tarea">${opts(a.tareas.map(([x,l])=>[x,`${x} (${l} lux)`]),sel)}<option value="__otra"${sel==='__otra'?' selected':''}>Otra tarea…</option></select></label>
+      <label>Nivel requerido (lux) *<input name="req" inputmode="decimal" value="${esc(req)}"></label>
+      <label${sel==='__otra'?'':' hidden'} class="span2" id="tOtraL">Describe la tarea<input name="tareaTxt" value="${esc(known?'':d.tarea||'')}"></label>
+      <label>Tipo de iluminación<select name="fuente">${opts([['Artificial','Artificial'],['Natural','Natural'],['Mixta','Mixta (natural y artificial)']],d.fuente)}</select></label>
+      <label>Turno<select name="turno">${opts([['Día','Día'],['Noche','Noche']],d.turno)}</select></label>
+      <label class="span2">Lecturas en lux *<textarea name="puntos" inputmode="decimal" placeholder="Separadas por espacio o una por línea. Ej.: 420 455 480 390 510">${esc(d.puntos)}</textarea></label></div>`}
+  if(t==='ruido')return `${rowsHTML('ruido',d.per)}<div class="g g2"><label>Pico máximo dB(C)<input name="pico" inputmode="decimal" value="${esc(d.pico)}" placeholder="Opcional"></label><label>Tipo de ruido<select name="clase">${opts([['Continuo','Continuo'],['Intermitente','Intermitente'],['De impacto','De impacto']],d.clase)}</select></label></div>`;
+  if(t==='vib')return `<label>Tipo de exposición<select name="cat">${opts([['mb','Mano-brazo (herramientas)'],['ce','Cuerpo entero (vehículos, plataformas)']],d.cat)}</select></label>${rowsHTML('vib',d.ops)}`;
+  if(t==='fuego')return `<label style="max-width:240px">Superficie del sector (m²) *<input name="area" inputmode="decimal" value="${esc(d.area)}"></label>${rowsHTML('fuego',d.mat)}<datalist id="dlMat">${a.materiales.map(x=>`<option value="${esc(x[0])}">`).join('')}</datalist>`;
+  return `<div class="g g2"><label>Parámetro *<input name="param" list="dlOtros" value="${esc(d.param)}" placeholder="Ej.: Temperatura"><datalist id="dlOtros">${a.otros.map(x=>`<option value="${esc(x[0])}">`).join('')}</datalist></label>
+    <label>Unidad<input name="unidad" value="${esc(d.unidad)}" placeholder="Ej.: °C"></label>
+    <label>Valor medido *<input name="valor" inputmode="decimal" value="${esc(d.valor)}"></label>
+    <label>Valor de referencia<input name="lim" inputmode="decimal" value="${esc(d.lim)}" placeholder="Vacío si no aplica"></label>
+    <label>La referencia es un<select name="sentido">${opts([['max','Máximo (no debe superarse)'],['min','Mínimo (no debe bajar de)']],d.sentido)}</select></label></div>`}
+function readDatos(f,t){const g=n=>val(f,n);
+  if(t==='ilum'){const s=g('tarea');return {tarea:s==='__otra'?g('tareaTxt')||'Otra tarea':s,req:g('req'),fuente:g('fuente'),turno:g('turno'),puntos:g('puntos')}}
+  if(t==='ruido')return {per:readRows(f,'per'),pico:g('pico'),clase:g('clase')};
+  if(t==='vib')return {cat:g('cat'),ops:readRows(f,'ops')};
+  if(t==='fuego')return {area:g('area'),mat:readRows(f,'mat')};
+  return {param:g('param'),unidad:g('unidad'),valor:g('valor'),lim:g('lim'),sentido:g('sentido')}}
+const resHTML=(t,r)=>!r?'<div class="resbox"><p class="mut">Ingresa los valores medidos para ver el resultado.</p></div>'
+  :`<div class="resbox ${r.nivel}"><div class="row"><span class="big">${esc(r.txt)}</span>${pillN(t,r.nivel)}<span class="sp"></span><span class="mut small">Referencia: ${esc(r.lim)}</span></div><p>${esc(r.msg)}</p><dl>${r.det.map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl></div>`;
+
+function medDialog(m0={}){
+  if(!DB.empresas.length){toast('Primero registra una empresa');empDialog();return}
+  const a=A(),isNew=!m0.id;const m={id:'m'+uid(),fecha:today(),tipo:'ilum',tecnico:a.responsable,datos:{},...m0};
+  if(!m.empresaId&&m.puestoId)m.empresaId=PUE(m.puestoId)?.empresaId;
+  const emps=DB.empresas.slice().sort((x,y)=>x.nombre.localeCompare(y.nombre));let again=false,proxT=!!(m.proxima&&!isNew);const fijo=isNew&&!!PUE(m.puestoId);
+  modal({title:isNew?'Nueva evaluación':'Evaluación',wide:true,saveLabel:isNew?'Guardar evaluación':'Guardar cambios',
+    extra:isNew?'<button type="button" data-again>Guardar y evaluar el siguiente puesto</button>':'<button type="button" class="danger" data-del>Eliminar</button><button type="button" data-acc>Crear acción</button>',
+    body:`${fijo?`<div class="note" style="font-size:14px;color:var(--ink)"><b>${esc(empN(m.empresaId))}</b><br>${esc(pueN(m.puestoId))}</div>`:''}<div class="g g2"${fijo?' hidden':''}>
+      <label>Empresa *<select name="empresaId" required><option value="">Elegir…</option>${opts(emps.map(e=>[e.id,e.nombre]),m.empresaId)}</select></label>
+      <label>Puesto o área *<select name="puestoId" required></select></label>
+      <label id="nPueA" hidden>Área nueva<input name="newArea" placeholder="Ej.: Producción"></label>
+      <label id="nPueN" hidden>Puesto nuevo *<input name="newPuesto" placeholder="Ej.: Operador de envasadora"></label></div>
+    <div><label style="margin-bottom:6px">Tipo de medición</label><div class="tsel" role="radiogroup">${TK.map(t=>`<label style="--tc:${TIPOS[t].c}"><input type="radio" name="tipo" value="${t}"${m.tipo===t?' checked':''}><svg><use href="#${TIPOS[t].ic}"/></svg>${TIPOS[t].n}</label>`).join('')}</div></div>
+    <div class="g g4"><label>Fecha *<input type="date" name="fecha" required value="${esc(m.fecha)}"></label><label>Hora<input type="time" name="hora" value="${esc(m.hora)}"></label>
+      <label class="span2">Equipo usado<select name="equipoId"></select></label></div>
+    <div id="eqW"></div>
+    <div class="g g2"><label>Técnico<input name="tecnico" value="${esc(m.tecnico)}"></label><label>Ubicación / punto<input name="ubic" value="${esc(m.ubic)}" placeholder="Ej.: mesa de envasado, línea 2"></label></div>
+    <fieldset><legend id="tfL"></legend><p class="mut small" id="tfH" style="margin:0"></p><div id="tf" class="g"></div></fieldset>
+    <div id="res" aria-live="polite"></div>
+    <div class="g g2"><label>Observaciones<textarea name="obs" placeholder="Condiciones durante la medición, máquinas encendidas, etc.">${esc(m.obs)}</textarea></label>
+      <label>Recomendaciones<textarea name="recom">${esc(m.recom)}</textarea></label>
+      <label>Próxima medición<input type="date" name="proxima" value="${esc(m.proxima)}"></label>
+      <label class="chk" id="accL" hidden style="align-self:end"><input type="checkbox" name="crearAcc"> Crear acción correctiva con esta recomendación</label></div>`,
+    onOpen:(f,d)=>{const E=f.elements;let cur=m.tipo;
+      const tipo=()=>(f.querySelector('input[name=tipo]:checked')||{}).value||'ilum';
+      const fillP=()=>{const L=puestosDe(E.empresaId.value);E.puestoId.innerHTML=(L.length?'<option value="">Elegir…</option>':'')+opts(L.map(p=>[p.id,pueN(p.id)]),m.puestoId)+(E.empresaId.value?'<option value="__new">+ Agregar puesto nuevo…</option>':'');if(!L.length&&E.empresaId.value)E.puestoId.value='__new';newP()};
+      const newP=()=>{const n=E.puestoId.value==='__new';$('#nPueA',f).hidden=!n;$('#nPueN',f).hidden=!n;E.newPuesto.required=n};
+      const fillE=()=>{const t=tipo(),L=DB.equipos.slice().sort((x,y)=>(y.tipo===t)-(x.tipo===t));E.equipoId.innerHTML='<option value="">Sin especificar</option>'+opts(L.map(q=>[q.id,eqNom(q)+(q.tipo!==t?' ('+TIPOS[q.tipo]?.n+')':'')]),m.equipoId||(isNew?L.find(q=>q.tipo===t)?.id:''));eqW()};
+      const eqW=()=>{const q=EQU(E.equipoId.value),fe=E.fecha.value||today();$('#eqW',f).innerHTML=q&&q.vence&&q.vence<fe?`<div class="warn">La calibración de este equipo venció el ${esc(fmtD(q.vence))}. El informe mostrará esa fecha.</div>`:''};
+      const prox=()=>{if(!proxT&&E.fecha.value)E.proxima.value=addMo(E.fecha.value,num(a.frec[tipo()])||12)};
+      const upd=()=>{const t=tipo(),r=calc(t,readDatos(f,t),!isNew&&m0.tipo===t?m0.datos?.ref:null);$('#res',f).innerHTML=resHTML(t,r);
+        const bad=r&&(r.nivel==='no'||r.nivel==='alerta');$('#accL',f).hidden=!(isNew&&bad);if(isNew&&r&&r.nivel==='no'&&!E.crearAcc.dataset.t)E.crearAcc.checked=true;E.recom.placeholder=bad?SUG[t]:''};
+      const setT=t=>{const dd=t===m.tipo?m.datos||{}:t==='ilum'&&m.datos?.tarea?m.datos:{};$('#tf',f).innerHTML=tipoFields(t,dd);$('#tfL',f).textContent='Datos medidos: '+TIPOS[t].n;$('#tfH',f).textContent=HINT[t];
+        if(t==='ilum'){E.tarea.onchange=()=>{const x=a.tareas.find(y=>y[0]===E.tarea.value);if(x)E.req.value=x[1];$('#tOtraL',f).hidden=E.tarea.value!=='__otra';upd()}}
+        fillE();prox();upd()};
+      fillP();setT(m.tipo);
+      E.empresaId.onchange=()=>{m.puestoId='';fillP()};E.puestoId.onchange=newP;E.equipoId.onchange=eqW;
+      E.fecha.onchange=()=>{prox();eqW()};E.proxima.oninput=()=>{proxT=true};E.crearAcc.onchange=()=>{E.crearAcc.dataset.t='1'};
+      for(const r of $$('input[name=tipo]',f))r.onchange=()=>{if(tipo()!==cur){cur=tipo();setT(cur)}};
+      f.addEventListener('input',e=>{if(e.target.closest('#tf'))upd()});
+      f.addEventListener('change',e=>{const i=e.target;if(i.dataset?.k==='desc'&&i.closest('table[data-rows=mat]')){const x=a.materiales.find(y=>y[0].toLowerCase()===i.value.trim().toLowerCase()),pc=i.closest('tr').querySelector('[data-k=pc]');if(x&&!pc.value){pc.value=String(x[1]).replace('.',',');upd()}}});
+      f.addEventListener('click',e=>{const ad=e.target.closest('[data-addrow]'),dr=e.target.closest('[data-delrow]');
+        if(ad){const[name,cols]=RC[ad.dataset.addrow];const tb=$(`table[data-rows=${name}] tbody`,f);tb.insertAdjacentHTML('beforeend',rowTR(cols));tb.lastElementChild.querySelector('input').focus()}
+        if(dr){const tr=dr.closest('tr'),tb=tr.parentElement;if(tb.children.length>1)tr.remove();else for(const i of $$('input',tr))i.value='';upd()}});
+      const ag=$('[data-again]',f);if(ag)ag.onclick=()=>{again=true;f.requestSubmit()};
+      const dl=$('[data-del]',f);if(dl)dl.onclick=async()=>{if(!confirm('¿Eliminar esta medición?'))return;await guard(()=>del('mediciones',m.id),'Medición eliminada');d.close();render()};
+      const ac=$('[data-acc]',f);if(ac)ac.onclick=()=>{d.close();accDialog({empresaId:m.empresaId,puestoId:m.puestoId,medicionId:m.id,desc:m.recom||''})}},
+    save:async f=>{const t=(f.querySelector('input[name=tipo]:checked')||{}).value||'ilum',dd=readDatos(f,t),keep=!isNew&&m0.tipo===t?m0.datos?.ref:null,r=calc(t,dd,keep);
+      if(!r){toast(t==='fuego'?'Ingresa la superficie y al menos un material':'Ingresa los valores medidos');(f.querySelector('#tf input,#tf textarea'))?.focus();again=false;return false}
+      const eid=val(f,'empresaId');let pid=val(f,'puestoId');
+      if(pid==='__new'){const p={id:'u'+uid(),empresaId:eid,area:val(f,'newArea'),nombre:val(f,'newPuesto'),jornada:'8'};await guard(()=>save('puestos',p));pid=p.id}
+      dd.ref=keep||refOf(t);
+      Object.assign(m,{empresaId:eid,puestoId:pid,tipo:t,fecha:val(f,'fecha'),hora:val(f,'hora'),equipoId:val(f,'equipoId'),tecnico:val(f,'tecnico'),ubic:val(f,'ubic'),datos:dd,
+        res:{main:r.main,txt:r.txt,lim:r.lim,limV:r.limV,nivel:r.nivel},obs:val(f,'obs'),recom:val(f,'recom'),proxima:val(f,'proxima')});
+      await guard(()=>save('mediciones',m),isNew?'Medición guardada: '+r.txt+' · '+nivTxt(t,r.nivel):'Cambios guardados');
+      if(isNew&&f.elements.crearAcc.checked&&!$('#accL',f).hidden)await guard(()=>save('acciones',{id:'a'+uid(),empresaId:eid,puestoId:pid,medicionId:m.id,desc:m.recom||('Corregir '+tNom(m).toLowerCase()+': '+r.msg),estado:'pendiente',creado:today(),limite:addD(today(),30)}));
+      render();
+      if(again){const L=puestosDe(eid),i=L.findIndex(p=>p.id===pid),nx=L[i+1];
+        setTimeout(()=>medDialog({empresaId:eid,puestoId:nx?.id||'',tipo:t,fecha:m.fecha,equipoId:m.equipoId,tecnico:m.tecnico,datos:t==='ilum'?{fuente:dd.fuente,turno:dd.turno}:{}}),60);if(!nx)setTimeout(()=>toast('Era el último puesto de la empresa'),400)}}})}
+
+
+/* ================= piezas de las vistas ================= */
+const kpi=(l,v,s='')=>`<div class="kpi"><span>${l}</span><b>${v}</b><small>${s}</small></div>`;
+const medLi=m=>`<div class="li click" tabindex="0" role="button" data-act="med" data-id="${m.id}"><div class="who"><b>${esc(empN(m.empresaId))}</b><small>${esc(pueN(m.puestoId))} · ${esc(fmtD(m.fecha))}</small></div>${tb(m.tipo)}<b class="n">${esc(m.res?.txt||'')}</b>${pillM(m)}</div>`;
+function medTable(L,emp=true,max=300){if(!L.length)return '<div class="empty">No hay mediciones con estos filtros.</div>';
+  return `<div class="tw"><table><thead><tr><th>Fecha</th>${emp?'<th>Empresa</th>':''}<th>Puesto o área</th><th>Tipo</th><th class="n">Resultado</th><th class="hm">Referencia</th><th>Evaluación</th></tr></thead><tbody>${L.slice(0,max).map(m=>`<tr class="click" tabindex="0" data-act="med" data-id="${m.id}"><td>${esc(fmtD(m.fecha))}</td>${emp?`<td>${esc(empN(m.empresaId))}</td>`:''}<td>${esc(pueN(m.puestoId))}</td><td>${m.tipo==='otro'?`<span class="tb" style="--tc:${TIPOS.otro.c}"><svg><use href="#i-other"/></svg>${esc(tNom(m))}</span>`:tb(m.tipo)}</td><td class="n"><b>${esc(m.res?.txt||'')}</b></td><td class="hm small mut">${esc(m.res?.lim||'')}</td><td>${pillM(m)}</td></tr>`).join('')}</tbody></table></div>${L.length>max?`<p class="mut small">Se muestran ${max} de ${L.length}. Usa los filtros para acotar.</p>`:''}`}
+function accTable(L,emp=true){if(!L.length)return '<div class="empty">No hay acciones con estos filtros.</div>';
+  return `<div class="tw"><table><thead><tr>${emp?'<th>Empresa</th>':''}<th>Puesto</th><th>Acción</th><th class="hm">Responsable</th><th>Límite</th><th>Estado</th><th></th></tr></thead><tbody>${L.map(x=>`<tr class="click" tabindex="0" data-act="acc" data-id="${x.id}">${emp?`<td>${esc(empN(x.empresaId))}</td>`:''}<td>${x.puestoId?esc(pueN(x.puestoId)):'<span class="mut">Toda la empresa</span>'}</td><td style="min-width:200px">${esc(x.desc)}</td><td class="hm">${esc(x.resp||'—')}</td><td style="white-space:nowrap">${x.limite?esc(fmtD(x.limite))+(x.estado!=='hecha'?`<br><small class="mut">${esc(cuando(x.limite))}</small>`:''):'—'}</td><td>${pillA(x)}</td><td>${x.estado!=='hecha'?`<button class="sm" data-act="acc-done" data-id="${x.id}">Realizada</button>`:''}</td></tr>`).join('')}</tbody></table></div>`}
+const statusPills=pid=>{const L=actuales(DB.mediciones.filter(m=>m.puestoId===pid));if(!L.length)return '<span class="mut small">Sin mediciones</span>';
+  return `<div class="sts">${L.sort((a,b)=>TK.indexOf(a.tipo)-TK.indexOf(b.tipo)).map(m=>{const x=(m.tipo==='fuego'?NIVF:NIV)[m.res?.nivel];return `<span class="pill ${x?x[1]:'mute'}" title="${esc(tNom(m)+': '+(m.res?.txt||'')+' · '+nivTxt(m.tipo,m.res?.nivel))}"><i></i>${esc(tNom(m))}</span>`}).join('')}</div>`};
+
+/* gráfico de evolución: una serie, línea de referencia punteada, tooltip por punto; la tabla de abajo tiene los mismos datos */
+function trendSVG(L){const P=L.filter(m=>m.res&&isFinite(m.res.main));if(P.length<2)return '';
+  const W=640,H=190,l=52,r=18,tp=16,b=30,vals=P.map(m=>m.res.main),lim=P[P.length-1].res.limV,u=calc(P[0].tipo,P[0].datos)?.unidad||'';
+  let lo=Math.min(...vals,lim??Infinity),hi=Math.max(...vals,lim??-Infinity);if(P[0].tipo!=='ruido'&&P[0].tipo!=='otro')lo=0;if(hi===lo)hi=lo+1;
+  const raw=(hi-lo)/4,e=Math.pow(10,Math.floor(Math.log10(raw))),fr=raw/e,st=(fr<=1?1:fr<=2?2:fr<=5?5:10)*e;lo=Math.floor(lo/st)*st;hi=Math.ceil(hi/st)*st;
+  const X=i=>l+(P.length===1?0:i*(W-l-r)/(P.length-1)),Y=v=>tp+(H-tp-b)*(1-(v-lo)/(hi-lo));
+  let g='';for(let v=lo;v<=hi+st/2;v+=st)g+=`<line x1="${l}" x2="${W-r}" y1="${Y(v)}" y2="${Y(v)}" stroke="#e3e8ee"/><text x="${l-8}" y="${Y(v)+4}" text-anchor="end">${fmtN(v,st<1?(st<.1?2:1):0)}</text>`;
+  const lab=P.length<=6?P.map((m,i)=>[i,m]):[[0,P[0]],[P.length-1,P[P.length-1]]];
+  const xl=lab.map(([i,m])=>`<text x="${X(i)}" y="${H-8}" text-anchor="${i===0?'start':i===P.length-1?'end':'middle'}">${esc(fmtD(m.fecha,{month:'short',year:'2-digit'}))}</text>`).join('');
+  const ref=lim!=null?`<line x1="${l}" x2="${W-r}" y1="${Y(lim)}" y2="${Y(lim)}" stroke="#8a96a5" stroke-width="1.5" stroke-dasharray="5 4"/><text x="${W-r}" y="${Y(lim)-6}" text-anchor="end">Referencia ${fmtN(lim,lim%1?2:0)} ${esc(u)}</text>`:'';
+  const line=`<polyline fill="none" stroke="var(--p)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="${P.map((m,i)=>X(i)+','+Y(m.res.main)).join(' ')}"/>`;
+  const pts=P.map((m,i)=>`<g class="pt"><circle cx="${X(i)}" cy="${Y(m.res.main)}" r="12" fill="transparent"/><circle cx="${X(i)}" cy="${Y(m.res.main)}" r="4.5" fill="var(--p)" stroke="#fff" stroke-width="2"/><title>${esc(fmtD(m.fecha)+': '+m.res.txt+' · '+nivTxt(m.tipo,m.res.nivel))}</title></g>`).join('');
+  return `<svg class="trend" viewBox="0 0 ${W} ${H}" role="img" aria-label="Evolución de ${esc(tNom(P[0]))}: de ${esc(P[0].res.txt)} a ${esc(P[P.length-1].res.txt)}">${g}${ref}${line}${pts}${xl}</svg>`}
+
+/* ================= vista: inicio ================= */
+V.inicio=()=>{const t=today(),mes=t.slice(0,7),act=actuales(),malos=act.filter(m=>m.res?.nivel==='no').sort(ordM);
+  const accP=DB.acciones.filter(x=>x.estado!=='hecha'),accV=accP.filter(accVenc);
+  const rem=act.filter(m=>m.proxima&&diasA(m.proxima)<=45).sort((x,y)=>x.proxima.localeCompare(y.proxima));
+  const eqs=DB.equipos.filter(q=>q.vence&&diasA(q.vence)<=60).sort((x,y)=>x.vence.localeCompare(y.vence));
+  const head=`<div class="head"><div><h1>Resumen</h1><p>${esc(fmtD(t,{weekday:'long',day:'numeric',month:'long',year:'numeric'}))}</p></div><span class="sp"></span><button data-act="emp-new">Nueva empresa</button><button class="pri" data-act="med-new">Nueva medición</button></div>`;
+  if(!DB.empresas.length)return head+`<div class="card welcome"><h2>Empieza en 4 pasos</h2><ol><li><b>Registra una empresa</b> cliente (razón social, NIT, contacto).</li><li>Agrega sus <b>puestos o áreas</b> de trabajo.</li><li>Registra las <b>mediciones</b>: iluminación, ruido, vibración, carga de fuego u otras. El sistema calcula y evalúa solo.</li><li>Genera el <b>informe</b> para entregar a la empresa y haz el <b>seguimiento</b> de las acciones correctivas.</li></ol><div class="row" style="margin-top:14px"><button class="pri" data-act="emp-new">Registrar la primera empresa</button><a class="btn" href="#ajustes">Revisar los valores de referencia</a></div></div>`;
+  return head+`<div class="kpis">${kpi('Empresas',DB.empresas.length,DB.puestos.length+' puestos o áreas')}${kpi('Mediciones este mes',DB.mediciones.filter(m=>(m.fecha||'').startsWith(mes)).length,DB.mediciones.length+' en total')}${kpi('No cumplen hoy',malos.length,'de '+act.length+' puntos evaluados')}${kpi('Acciones pendientes',accP.length,accV.length?`<span style="color:var(--red)">${accV.length} vencidas</span>`:'ninguna vencida')}</div>
+  <div class="two"><div class="cards">
+    <div class="card"><h2>Requieren atención</h2>${malos.length?`<div class="list">${malos.slice(0,8).map(medLi).join('')}</div>${malos.length>8?`<p><a href="#mediciones" data-go-est="no">Ver las ${malos.length}</a></p>`:''}`:'<div class="empty">Ningún puesto incumple en su última medición.</div>'}</div>
+    <div class="card"><h2>Últimas mediciones</h2>${DB.mediciones.length?`<div class="list">${DB.mediciones.slice().sort(ordM).slice(0,8).map(medLi).join('')}</div>`:'<div class="empty">Todavía no hay mediciones.</div>'}</div></div>
+  <div class="cards"><div class="card"><h2>Remediciones próximas</h2>${rem.length?`<div class="list">${rem.slice(0,8).map(m=>`<div class="li"><div class="who"><b>${esc(empN(m.empresaId))}</b><small>${esc(pueN(m.puestoId))} · ${esc(tNom(m))}</small></div><span class="pill ${m.proxima<t?'debe':'part'}"><i></i>${esc(cuando(m.proxima))}</span><button class="sm" data-act="med-new" data-pid="${m.puestoId}" data-tipo="${m.tipo}">Medir</button></div>`).join('')}</div><p><a href="#seguimiento" data-stab="rem">Ver todas</a></p>`:'<div class="empty">Nada para los próximos 45 días.</div>'}</div>
+    <div class="card"><h2>Calibración de equipos</h2>${eqs.length?`<div class="list">${eqs.map(q=>{const s=calEst(q);return `<div class="li click" tabindex="0" role="button" data-act="eq" data-id="${q.id}"><div class="who"><b>${esc(q.nombre)}</b><small>${esc([q.marca,q.modelo,q.serie&&'S/N '+q.serie].filter(Boolean).join(' · '))}</small></div><span class="pill ${s[1]}"><i></i>${esc(s[0])}</span></div>`}).join('')}</div>`:DB.equipos.length?'<div class="empty">Todos los equipos con calibración vigente.</div>':'<div class="empty">Registra tus equipos de medición en <a href="#equipos">Equipos</a> para controlar su calibración.</div>'}</div></div></div>`};
+
+/* ================= vista: empresas ================= */
+let eq_='';
+V.empresas=()=>{const s=eq_.toLowerCase(),L=DB.empresas.filter(e=>!s||[e.nombre,e.nit,e.rubro,e.ciudad,e.contacto].join(' ').toLowerCase().includes(s)).sort((a,b)=>a.nombre.localeCompare(b.nombre)),act=actuales();
+  return `<div class="head"><div><h1>Empresas</h1><p>${DB.empresas.length} empresas cliente</p></div><span class="sp"></span><button class="pri" data-act="emp-new">Nueva empresa</button></div>
+  <div class="filters"><input class="search" id="eq" type="search" placeholder="Buscar por nombre, NIT, rubro o ciudad" value="${esc(eq_)}" aria-label="Buscar empresa"></div>
+  ${L.length?`<div class="ecards">${L.map(e=>{const M=DB.mediciones.filter(m=>m.empresaId===e.id),ult=M.sort(ordM)[0],bad=act.filter(m=>m.empresaId===e.id&&m.res?.nivel==='no').length,ap=DB.acciones.filter(x=>x.empresaId===e.id&&x.estado!=='hecha').length;
+    return `<div class="card ecard" tabindex="0" role="button" data-act="emp-open" data-id="${e.id}"><div><b>${esc(e.nombre)}</b><div class="mut small">${esc([e.rubro,e.ciudad].filter(Boolean).join(' · ')||'—')}</div></div>
+      <div class="st"><div><b>${DB.puestos.filter(p=>p.empresaId===e.id).length}</b><span>Puestos</span></div><div><b>${M.length}</b><span>Mediciones</span></div><div><b style="${bad?'color:var(--red)':''}">${bad}</b><span>No cumplen</span></div></div>
+      <div class="mut small">${ult?'Última medición: '+esc(fmtD(ult.fecha)):'Sin mediciones'}${ap?` · ${ap} acciones pendientes`:''}</div></div>`}).join('')}</div>`:`${DB.empresas.length?'<div class="card empty">Ninguna empresa coincide con la búsqueda.</div>':'<div class="card welcome"><h2>Empieza por la empresa</h2><ol><li><b>Registra la empresa</b> cliente.</li><li>Dentro de la empresa, agrega sus <b>puestos o áreas</b>.</li><li>En cada puesto, <b>añade las evaluaciones</b>: iluminación, ruido, vibración, carga de fuego u otras.</li><li>Genera el <b>informe</b> de la empresa.</li></ol><div class="row" style="margin-top:14px"><button class="pri" data-act="emp-new">Registrar empresa</button></div></div>'}`}`};
+V.empresas.after=()=>{const i=$('#eq');i.oninput=()=>{eq_=i.value;const p=i.selectionStart;render();const j=$('#eq');j.focus();j.setSelectionRange(p,p)}};
+
+/* ================= vista: ficha de empresa ================= */
+let etab='puestos';
+V.empresa=id=>{const e=EMP(id);if(!e)return '<div class="card empty">Esta empresa no existe o fue eliminada. <a href="#empresas">Volver a empresas</a></div>';
+  const P=puestosDe(id),M=DB.mediciones.filter(m=>m.empresaId===id).sort(ordM),act=actuales(M),bad=act.filter(m=>m.res?.nivel==='no').length,X=DB.acciones.filter(x=>x.empresaId===id).sort((a,b)=>(a.estado==='hecha')-(b.estado==='hecha')||(a.limite||'').localeCompare(b.limite||'')),ap=X.filter(x=>x.estado!=='hecha');
+  const tab=(k,l)=>`<button role="tab" aria-selected="${etab===k}" data-act="etab" data-t="${k}">${l}</button>`;
+  let body='';
+  if(etab==='puestos')body=P.length?`<div class="tw"><table><thead><tr><th>Área</th><th>Puesto o sector</th><th class="n hm">Trab.</th><th>Evaluaciones (última de cada tipo)</th><th class="hm">Última</th><th></th></tr></thead><tbody>${P.map(p=>{const u=M.find(m=>m.puestoId===p.id);return `<tr class="click" tabindex="0" data-act="pue-open" data-id="${p.id}"><td>${esc(p.area||'—')}</td><td><b>${esc(p.nombre)}</b></td><td class="n hm">${esc(p.trab||'')}</td><td>${statusPills(p.id)}</td><td class="hm">${u?esc(fmtD(u.fecha)):'—'}</td><td><button class="sm pri" data-act="med-new" data-pid="${p.id}">+ Evaluación</button></td></tr>`}).join('')}</tbody></table></div><p class="mut small" style="margin:10px 0 0">Toca un puesto para ver su historial, o «+ Evaluación» para registrar una nueva.</p>`:'<div class="empty">Esta empresa todavía no tiene puestos. Agrega los puestos o áreas que vas a evaluar.<br><br><button class="pri" data-act="pue-new" data-eid="'+id+'">Agregar puesto</button></div>';
+  if(etab==='med')body=medTable(M,false);
+  if(etab==='acc')body=`<div class="row" style="margin-bottom:10px"><span class="sp"></span><button class="sm" data-act="acc-new" data-eid="${id}">Nueva acción</button></div>`+accTable(X,false);
+  if(etab==='datos')body=`<dl class="dat">${[['Razón social',e.nombre],['NIT',e.nit],['Rubro',e.rubro],['Trabajadores',e.trab],['Dirección',e.direccion],['Ciudad',e.ciudad],['Contacto',[e.contacto,e.cargo].filter(Boolean).join(' — ')],['Teléfono',e.telefono],['Correo',e.correo],['Notas',e.notas]].map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v||'—')}</dd></div>`).join('')}</dl>`;
+  return `<p style="margin:0 0 6px"><a href="#empresas">← Empresas</a></p><div class="head"><div><h1>${esc(e.nombre)}</h1><p>${esc([e.rubro,e.nit&&'NIT '+e.nit,e.ciudad].filter(Boolean).join(' · '))}</p></div><span class="sp"></span>
+    <button data-act="emp-edit" data-id="${id}">Editar</button><button data-act="inf-emp" data-id="${id}">Informe</button><button class="pri" data-act="pue-new" data-eid="${id}">Agregar puesto</button></div>
+  <div class="kpis">${kpi('Puestos o áreas',P.length)}${kpi('Mediciones',M.length,M[0]?'última: '+esc(fmtD(M[0].fecha)):'')}${kpi('No cumplen hoy',bad,'de '+act.length+' evaluados')}${kpi('Acciones pendientes',ap.length,ap.filter(accVenc).length?`<span style="color:var(--red)">${ap.filter(accVenc).length} vencidas</span>`:'')}</div>
+  <div class="card"><div class="tabs" role="tablist" style="margin-top:0">${tab('puestos','Puestos ('+P.length+')')}${tab('med','Mediciones ('+M.length+')')}${tab('acc','Acciones ('+X.length+')')}${tab('datos','Datos')}</div>${body}</div>
+  <p style="margin-top:18px"><button class="sm danger" data-act="emp-del" data-id="${id}">Eliminar empresa</button></p>`};
+
+/* ================= vista: puesto ================= */
+V.puesto=id=>{const p=PUE(id);if(!p)return '<div class="card empty">Este puesto no existe o fue eliminado. <a href="#empresas">Volver</a></div>';
+  const M=DB.mediciones.filter(m=>m.puestoId===id),G={};for(const m of M){const k=mkey(m);(G[k]=G[k]||[]).push(m)}
+  const grupos=Object.values(G).map(L=>L.sort((a,b)=>(a.fecha||'').localeCompare(b.fecha||''))).sort((a,b)=>TK.indexOf(a[0].tipo)-TK.indexOf(b[0].tipo));
+  const X=DB.acciones.filter(x=>x.puestoId===id);
+  return `<p style="margin:0 0 6px"><a href="#empresa/${p.empresaId}">← ${esc(empN(p.empresaId))}</a></p><div class="head"><div><h1>${esc(p.nombre)}</h1><p>${esc([p.area,p.trab&&p.trab+' trabajadores',p.jornada&&'jornada de '+p.jornada+' h'].filter(Boolean).join(' · '))}</p></div><span class="sp"></span>
+    <button data-act="pue-edit" data-id="${id}">Editar puesto</button></div>
+  ${p.desc?`<p class="card" style="margin:0 0 16px">${esc(p.desc)}</p>`:''}
+  <div class="card" style="margin-bottom:16px"><h2>Añadir evaluación</h2><div class="tsel">${TK.map(t=>`<button type="button" class="addev" style="--tc:${TIPOS[t].c}" data-act="med-new" data-pid="${id}" data-tipo="${t}"><svg><use href="#${TIPOS[t].ic}"/></svg>${TIPOS[t].n}</button>`).join('')}</div></div>
+  <div class="cards">${grupos.length?grupos.map(L=>{const u=L[L.length-1];return `<div class="card"><div class="secth">${u.tipo==='otro'?`<span class="tb" style="--tc:${TIPOS.otro.c}"><svg><use href="#i-other"/></svg>${esc(tNom(u))}</span>`:tb(u.tipo)}<b>${esc(u.res?.txt||'')}</b>${pillM(u)}<span class="sp"></span>${u.proxima?`<span class="mut small">Próxima medición: ${esc(fmtD(u.proxima))}</span>`:''}<button class="sm" data-act="med-new" data-pid="${id}" data-tipo="${u.tipo}">Evaluar de nuevo</button></div>
+      ${trendSVG(L)}<div class="tw"><table><thead><tr><th>Fecha</th><th class="n">Resultado</th><th class="hm">Referencia</th><th>Evaluación</th><th class="hm">Equipo</th></tr></thead><tbody>${L.slice().reverse().map(m=>`<tr class="click" tabindex="0" data-act="med" data-id="${m.id}"><td>${esc(fmtD(m.fecha))}</td><td class="n"><b>${esc(m.res?.txt||'')}</b></td><td class="hm small mut">${esc(m.res?.lim||'')}</td><td>${pillM(m)}</td><td class="hm small">${esc(eqNom(EQU(m.equipoId))||'—')}</td></tr>`).join('')}</tbody></table></div></div>`}).join('')
+    :`<div class="card empty">Este puesto todavía no tiene evaluaciones. Elige arriba qué vas a evaluar.</div>`}
+  <div class="card"><div class="secth"><h2>Acciones correctivas</h2><span class="sp"></span><button class="sm" data-act="acc-new" data-eid="${p.empresaId}" data-pid="${id}">Nueva acción</button></div>${accTable(X,false)}</div></div>
+  <p style="margin-top:18px"><button class="sm danger" data-act="pue-del" data-id="${id}">Eliminar puesto</button></p>`};
+
+/* ================= vista: mediciones ================= */
+const mf={emp:'',tipo:'',est:'',q:'',ult:false};
+V.mediciones=()=>{const s=mf.q.toLowerCase();let L=DB.mediciones.filter(m=>(!mf.emp||m.empresaId===mf.emp)&&(!mf.tipo||m.tipo===mf.tipo)&&(!mf.est||(m.res?.nivel||'')===mf.est)&&(!s||[empN(m.empresaId),pueN(m.puestoId),tNom(m),m.ubic,m.tecnico].join(' ').toLowerCase().includes(s)));
+  if(mf.ult){const k=new Set(actuales().map(m=>m.id));L=L.filter(m=>k.has(m.id))}L.sort(ordM);
+  const ch=(k,v,l)=>`<button data-act="mf" data-k="${k}" data-v="${v}" aria-pressed="${mf[k]===v}">${l}</button>`;
+  return `<div class="head"><div><h1>Mediciones</h1><p>${L.length} de ${DB.mediciones.length} mediciones</p></div><span class="sp"></span><button data-act="csv">Exportar a Excel (CSV)</button><button class="pri" data-act="med-new" data-eid="${mf.emp}">Nueva medición</button></div>
+  <div class="filters"><select id="mfEmp" aria-label="Empresa"><option value="">Todas las empresas</option>${opts(DB.empresas.slice().sort((a,b)=>a.nombre.localeCompare(b.nombre)).map(e=>[e.id,e.nombre]),mf.emp)}</select><input class="search" id="mfQ" type="search" placeholder="Buscar puesto, área, parámetro…" value="${esc(mf.q)}" aria-label="Buscar"></div>
+  <div class="filters"><div class="chips">${ch('tipo','','Todos los tipos')}${TK.map(t=>ch('tipo',t,TIPOS[t].n)).join('')}</div></div>
+  <div class="filters"><div class="chips">${ch('est','','Todas')}${ch('est','no','No cumple')}${ch('est','alerta','Atención')}${ch('est','ok','Cumple')}</div><label class="chk"><input type="checkbox" id="mfU"${mf.ult?' checked':''}> Solo la última de cada puesto</label></div>
+  <div class="card">${medTable(L)}</div>`};
+V.mediciones.after=()=>{$('#mfEmp').onchange=e=>{mf.emp=e.target.value;render()};$('#mfU').onchange=e=>{mf.ult=e.target.checked;render()};const i=$('#mfQ');i.oninput=()=>{mf.q=i.value;const p=i.selectionStart;render();const j=$('#mfQ');j.focus();j.setSelectionRange(p,p)}};
+function csv(){const s=mf.q.toLowerCase();const L=DB.mediciones.filter(m=>(!mf.emp||m.empresaId===mf.emp)&&(!mf.tipo||m.tipo===mf.tipo)&&(!mf.est||(m.res?.nivel||'')===mf.est)&&(!s||[empN(m.empresaId),pueN(m.puestoId),tNom(m)].join(' ').toLowerCase().includes(s))).sort(ordM);
+  const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const rows=[['Fecha','Empresa','Área','Puesto','Tipo','Resultado','Valor','Referencia','Evaluación','Equipo','Técnico','Ubicación','Observaciones','Recomendaciones','Próxima medición']];
+  for(const m of L){const p=PUE(m.puestoId);rows.push([m.fecha,empN(m.empresaId),p?.area,p?.nombre,tNom(m),m.res?.txt,String(m.res?.main??'').replace('.',','),m.res?.lim,nivTxt(m.tipo,m.res?.nivel),eqNom(EQU(m.equipoId)),m.tecnico,m.ubic,m.obs,m.recom,m.proxima])}
+  download(`mediciones-${digits(today())}.csv`,'﻿'+rows.map(r=>r.map(q).join(';')).join('\r\n'),'text/csv;charset=utf-8')}
+function download(name,data,type){const u=URL.createObjectURL(new Blob([data],{type}));const a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}
+
+/* ================= vista: seguimiento ================= */
+let stab='acc',afil='pend',rfil='prox';
+V.seguimiento=()=>{const tab=(k,l)=>`<button role="tab" aria-selected="${stab===k}" data-act="stab" data-t="${k}">${l}</button>`;const t=today();let body='';
+  const accP=DB.acciones.filter(x=>x.estado!=='hecha'),act=actuales().filter(m=>m.proxima),remV=act.filter(m=>m.proxima<t);
+  if(stab==='acc'){const L=DB.acciones.filter(x=>afil==='pend'?x.estado!=='hecha':afil==='venc'?accVenc(x):afil==='hecha'?x.estado==='hecha':true).sort((a,b)=>(a.estado==='hecha')-(b.estado==='hecha')||(a.limite||'9').localeCompare(b.limite||'9'));
+    const ch=(v,l)=>`<button data-act="afil" data-v="${v}" aria-pressed="${afil===v}">${l}</button>`;
+    body=`<div class="filters"><div class="chips">${ch('pend','Pendientes ('+accP.length+')')}${ch('venc','Vencidas ('+accP.filter(accVenc).length+')')}${ch('hecha','Realizadas')}${ch('todas','Todas')}</div><span class="sp"></span><button class="pri sm" data-act="acc-new">Nueva acción</button></div>${accTable(L)}`}
+  if(stab==='rem'){const L=act.filter(m=>rfil==='todas'||diasA(m.proxima)<=60).sort((a,b)=>a.proxima.localeCompare(b.proxima));const ch=(v,l)=>`<button data-act="rfil" data-v="${v}" aria-pressed="${rfil===v}">${l}</button>`;
+    body=`<p class="mut small" style="margin-top:0">La fecha de la próxima medición se calcula con la frecuencia de cada tipo (en Ajustes) y se puede cambiar en cada medición.</p><div class="filters"><div class="chips">${ch('prox','Vencidas y próximos 60 días')}${ch('todas','Todas')}</div></div>
+    ${L.length?`<div class="tw"><table><thead><tr><th>Próxima</th><th>Empresa</th><th>Puesto</th><th>Tipo</th><th class="hm">Última</th><th class="n hm">Resultado</th><th></th></tr></thead><tbody>${L.map(m=>`<tr><td style="white-space:nowrap"><span class="pill ${m.proxima<t?'debe':diasA(m.proxima)<=30?'part':'mute'}"><i></i>${esc(fmtD(m.proxima))}</span><br><small class="mut">${esc(cuando(m.proxima))}</small></td><td>${esc(empN(m.empresaId))}</td><td><a href="#puesto/${m.puestoId}">${esc(pueN(m.puestoId))}</a></td><td>${esc(tNom(m))}</td><td class="hm">${esc(fmtD(m.fecha))}</td><td class="n hm">${esc(m.res?.txt||'')} ${pillM(m)}</td><td><button class="sm" data-act="med-new" data-pid="${m.puestoId}" data-tipo="${m.tipo}">Medir</button></td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">No hay remediciones en este periodo.</div>'}`}
+  return `<div class="head"><div><h1>Seguimiento</h1><p>Acciones correctivas y próximas mediciones</p></div></div>
+  <div class="kpis">${kpi('Acciones pendientes',accP.length)}${kpi('Acciones vencidas',accP.filter(accVenc).length)}${kpi('Remediciones vencidas',remV.length)}${kpi('Próximos 30 días',act.filter(m=>m.proxima>=t&&diasA(m.proxima)<=30).length,'remediciones')}</div>
+  <div class="card"><div class="tabs" role="tablist" style="margin-top:0">${tab('acc','Acciones correctivas')}${tab('rem','Remediciones')}</div>${body}</div>`};
+
+/* ================= vista: equipos ================= */
+V.equipos=()=>{const L=DB.equipos.slice().sort((a,b)=>TK.indexOf(a.tipo)-TK.indexOf(b.tipo)||(a.nombre||'').localeCompare(b.nombre||''));
+  return `<p style="margin:0 0 6px"><a href="#ajustes">← Ajustes</a></p><div class="head"><div><h1>Equipos de medición</h1><p>Instrumentos y vigencia de su calibración</p></div><span class="sp"></span><button class="pri" data-act="eq-new">Nuevo equipo</button></div>
+  <div class="card">${L.length?`<div class="tw"><table><thead><tr><th>Equipo</th><th>Uso</th><th class="hm">Marca / modelo</th><th class="hm">Nº de serie</th><th>Vigente hasta</th><th>Estado</th></tr></thead><tbody>${L.map(q=>{const s=calEst(q);return `<tr class="click" tabindex="0" data-act="eq" data-id="${q.id}"><td><b>${esc(q.nombre)}</b></td><td>${tb(q.tipo)}</td><td class="hm">${esc([q.marca,q.modelo].filter(Boolean).join(' ')||'—')}</td><td class="hm">${esc(q.serie||'—')}</td><td>${q.vence?esc(fmtD(q.vence)):'—'}</td><td><span class="pill ${s[1]}"><i></i>${esc(s[0])}</span></td></tr>`}).join('')}</tbody></table></div>`:'<div class="empty">Registra el luxómetro, sonómetro y demás equipos para que aparezcan en las mediciones y en los informes.</div>'}</div>`};
+
+
+/* ================= informes ================= */
+const inf={emp:'',desde:'',hasta:'',tipos:[...TK],ult:true,acc:true,nro:'',concl:''};
+const nroDef=()=>`INF-${today().slice(0,4)}-${String((+A().ultInf||0)+1).padStart(3,'0')}`;
+function infDefaults(eid){inf.emp=eid;const M=DB.mediciones.filter(m=>m.empresaId===eid).sort(ordM);inf.hasta=today();inf.desde=M[0]?addD(M[0].fecha,-90):addMo(today(),-12);inf.nro='';inf.concl=''}
+function infList(){const L=DB.mediciones.filter(m=>m.empresaId===inf.emp&&inf.tipos.includes(m.tipo)&&(!inf.desde||m.fecha>=inf.desde)&&(!inf.hasta||m.fecha<=inf.hasta));
+  return (inf.ult?actuales(L):L).sort((a,b)=>TK.indexOf(a.tipo)-TK.indexOf(b.tipo)||pueN(a.puestoId).localeCompare(pueN(b.puestoId))||(a.fecha||'').localeCompare(b.fecha||''))}
+V.informes=()=>{const emps=DB.empresas.slice().sort((a,b)=>a.nombre.localeCompare(b.nombre));if(!inf.emp&&emps[0])infDefaults(emps[0].id);
+  if(!emps.length)return '<div class="head"><div><h1>Informes</h1></div></div><div class="card empty">Registra una empresa y sus mediciones para generar informes.</div>';
+  const L=infList(),cnt=t=>{const X=L.filter(m=>m.tipo===t);return [X.length,X.filter(m=>m.res?.nivel==='ok').length,X.filter(m=>m.res?.nivel==='alerta').length,X.filter(m=>m.res?.nivel==='no').length]};
+  const ev=L.filter(m=>m.res?.nivel),okn=ev.filter(m=>m.res.nivel==='ok').length;
+  return `<div class="head"><div><h1>Informes</h1><p>Informe técnico para entregar a la empresa: se abre listo para imprimir o guardar como PDF.</p></div></div>
+  <div class="two"><div class="card"><div class="g g2">
+    <label class="span2">Empresa<select id="iEmp">${opts(emps.map(e=>[e.id,e.nombre]),inf.emp)}</select></label>
+    <label>Mediciones desde<input type="date" id="iDes" value="${esc(inf.desde)}"></label><label>Hasta<input type="date" id="iHas" value="${esc(inf.hasta)}"></label>
+    <div class="span2"><label style="margin-bottom:6px">Incluir</label><div class="tsel">${TK.map(t=>`<label style="--tc:${TIPOS[t].c}"><input type="checkbox" name="iT" value="${t}"${inf.tipos.includes(t)?' checked':''}><svg><use href="#${TIPOS[t].ic}"/></svg>${TIPOS[t].n}</label>`).join('')}</div></div>
+    <label class="chk span2"><input type="checkbox" id="iUlt"${inf.ult?' checked':''}> Solo la última medición de cada puesto en el periodo</label>
+    <label class="chk span2"><input type="checkbox" id="iAcc"${inf.acc?' checked':''}> Incluir el plan de acciones correctivas</label>
+    <label>Nº de informe<input id="iNro" value="${esc(inf.nro||nroDef())}"></label><span></span>
+    <label class="span2">Conclusiones generales (opcional)<textarea id="iCon" placeholder="Si lo dejas vacío, el informe arma las conclusiones con los resultados y las recomendaciones de cada medición.">${esc(inf.concl)}</textarea></label></div>
+    <div class="row" style="margin-top:14px"><button class="pri" data-act="informe"${L.length?'':' disabled'}>Generar informe</button><span class="mut small">${L.length} mediciones incluidas</span></div></div>
+  <div class="card"><h2>Resumen</h2>${L.length?`<div class="tw"><table><thead><tr><th>Tipo</th><th class="n">Puntos</th><th class="n">Cumple</th><th class="n">Atención</th><th class="n">No cumple</th></tr></thead><tbody>${TK.filter(t=>cnt(t)[0]).map(t=>{const c=cnt(t);return `<tr><td>${tb(t)}</td>${c.map(v=>`<td class="n">${v}</td>`).join('')}</tr>`}).join('')}</tbody></table></div>
+    ${ev.length?`<p style="margin:14px 0 0"><b>${okn} de ${ev.length}</b> puntos evaluados cumplen (${fmtN(okn/ev.length*100,0)} %).</p><div class="bar"><i style="width:${okn/ev.length*100}%"></i></div>`:''}`:'<div class="empty">No hay mediciones de esta empresa en el periodo elegido.</div>'}</div></div>`};
+V.informes.after=()=>{const e=$('#iEmp');if(!e)return;e.onchange=()=>{infDefaults(e.value);render()};
+  $('#iDes').onchange=x=>{inf.desde=x.target.value;render()};$('#iHas').onchange=x=>{inf.hasta=x.target.value;render()};
+  $('#iUlt').onchange=x=>{inf.ult=x.target.checked;render()};$('#iAcc').onchange=x=>{inf.acc=x.target.checked};
+  for(const c of $$('input[name=iT]'))c.onchange=()=>{inf.tipos=$$('input[name=iT]:checked').map(x=>x.value);render()};
+  $('#iNro').oninput=x=>{inf.nro=x.target.value};$('#iCon').oninput=x=>{inf.concl=x.target.value}};
+
+const RCOL={
+  ilum:[['Tarea',(m,r)=>esc(m.datos.tarea||'')],['Puntos',(m,r)=>r.n,1],['Prom. (lux)',(m,r)=>fmtN(r.prom,0),1],['Mín. (lux)',(m,r)=>fmtN(r.min,0),1],['Uniform.',(m,r)=>fmtN(r.unif,2),1],['Requerido (lux)',(m,r)=>r.req?fmtN(r.req,0):'—',1]],
+  ruido:[['Exposición (h)',(m,r)=>fmtN(r.te,1),1],['LAeq,8h dB(A)',(m,r)=>fmtN(r.L8,1),1],['Dosis (%)',(m,r)=>fmtN(r.dosis*100,0),1],['Pico dB(C)',(m,r)=>r.pico?fmtN(r.pico,0):'—',1]],
+  vib:[['Exposición',(m,r)=>r.mb?'Mano-brazo':'Cuerpo entero'],['Herramienta / fuente',m=>esc((m.datos.ops||[]).map(o=>o.desc).filter(Boolean).join(', ')||'—')],['A(8) m/s²',(m,r)=>fmtN(r.A8,2),1],['Acción / límite',(m,r)=>fmtN(r.acc,2)+' / '+fmtN(r.limite,2),1]],
+  fuego:[['Superficie (m²)',(m,r)=>fmtN(r.S,1),1],['Carga total (MJ)',(m,r)=>fmtN(r.Q,0),1],['Carga de fuego (MJ/m²)',(m,r)=>fmtN(r.qf,0),1],['Madera eq. (kg/m²)',(m,r)=>fmtN(r.mad,1),1]],
+  otro:[['Parámetro',m=>esc(m.datos.param||'')],['Valor',(m,r)=>esc(r.txt),1],['Referencia',(m,r)=>esc(r.lim)]]};
+function refTxt(t,a){if(t==='ilum')return `Nivel mínimo según la tarea visual (tabla siguiente). Uniformidad mínima recomendada: ${fmtN(a.unifMin,2)}.`;
+  if(t==='ruido')return `Criterio: ${fmtN(a.rCrit,0)} dB(A) para 8 horas, tasa de intercambio ${fmtN(a.rQ,0)} dB (dosis máxima 100 %). Nivel de acción: ${fmtN(a.rAcc,0)} dB(A). Pico máximo: ${fmtN(a.rPico,0)} dB(C).`;
+  if(t==='vib')return `Mano-brazo: valor de acción ${fmtN(a.vMbA,2)} m/s² y valor límite ${fmtN(a.vMbL,2)} m/s² de A(8). Cuerpo entero: acción ${fmtN(a.vCeA,2)} m/s² y límite ${fmtN(a.vCeL,2)} m/s².`;
+  if(t==='fuego')return `Riesgo bajo hasta ${fmtN(a.fBajo,0)} MJ/m², medio hasta ${fmtN(a.fMedio,0)} MJ/m² y alto por encima.`;
+  return 'Valor de referencia indicado en cada medición.'}
+async function informe(){const e=EMP(inf.emp),L=infList();if(!e||!L.length){toast('No hay mediciones para el informe');return}
+  const a=A(),nro=(inf.nro||nroDef()).trim(),tipos=TK.filter(t=>L.some(m=>m.tipo===t)),fechas=L.map(m=>m.fecha).sort(),cls={ok:'ok',alerta:'al',no:'no'};
+  const ev=m=>`<span class="${cls[m.res?.nivel]||''}">${esc(nivTxt(m.tipo,m.res?.nivel))}</span>`;
+  const eqs=[...new Set(L.map(m=>m.equipoId).filter(Boolean))].map(EQU).filter(Boolean);
+  let sec=0;const H=t=>`<h2>${++sec}. ${t}</h2>`;
+  let h=`<section class="cover"><div class="band">${esc(a.nombre)}</div><p class="k">Informe técnico</p><h1>Mediciones de higiene industrial</h1><p class="sub">${tipos.map(t=>esc(TIPOS[t].n)).join(' · ')}</p><p class="emp">${esc(e.nombre)}</p>
+    <table class="kv"><tr><th>Informe Nº</th><td>${esc(nro)}</td></tr><tr><th>Fecha de emisión</th><td>${esc(fmtD(today(),{day:'numeric',month:'long',year:'numeric'}))}</td></tr><tr><th>Mediciones realizadas</th><td>${fechas[0]===fechas[fechas.length-1]?esc(fmtD(fechas[0],{day:'numeric',month:'long',year:'numeric'})):'del '+esc(fmtD(fechas[0]))+' al '+esc(fmtD(fechas[fechas.length-1]))}</td></tr><tr><th>Elaborado por</th><td>${esc([a.responsable,a.profesion].filter(Boolean).join(', ')||a.nombre)}</td></tr></table></section>`;
+  h+=H('Datos de la empresa')+`<table class="kv">${[['Razón social',e.nombre],['NIT',e.nit],['Actividad',e.rubro],['Dirección',[e.direccion,e.ciudad].filter(Boolean).join(', ')],['Trabajadores',e.trab],['Contacto',[e.contacto,e.cargo].filter(Boolean).join(' — ')]].filter(x=>x[1]).map(([k,v])=>`<tr><th>${k}</th><td>${esc(v)}</td></tr>`).join('')}</table>`;
+  h+=H('Objetivo')+`<p>Evaluar ${tipos.map(t=>esc(TIPOS[t].n.toLowerCase())).join(', ').replace(/, ([^,]*)$/,' y $1')} en los puestos y áreas de trabajo de ${esc(e.nombre)}, comparar los resultados con los valores de referencia y recomendar medidas de control.</p>`;
+  h+=H('Marco de referencia')+`<p>${esc(a.marco)}</p><ul>${tipos.map(t=>`<li><b>${esc(TIPOS[t].n)}:</b> ${esc(refTxt(t,a))}</li>`).join('')}</ul>`;
+  if(tipos.includes('ilum')){const used=[...new Set(L.filter(m=>m.tipo==='ilum').map(m=>m.datos.tarea+'|'+m.datos.req))].map(x=>x.split('|'));h+=`<table><thead><tr><th>Tarea visual</th><th class="n">Nivel requerido (lux)</th></tr></thead><tbody>${used.map(([t,r])=>`<tr><td>${esc(t)}</td><td class="n">${esc(fmtN(num(r),0))}</td></tr>`).join('')}</tbody></table>`}
+  h+=H('Equipos utilizados')+(eqs.length?`<table><thead><tr><th>Equipo</th><th>Marca / modelo</th><th>Nº de serie</th><th>Calibración vigente hasta</th><th>Certificado</th></tr></thead><tbody>${eqs.map(q=>`<tr><td>${esc(q.nombre)}</td><td>${esc([q.marca,q.modelo].filter(Boolean).join(' ')||'—')}</td><td>${esc(q.serie||'—')}</td><td>${esc(q.vence?fmtD(q.vence):'—')}</td><td>${esc(q.cert||'—')}</td></tr>`).join('')}</tbody></table>`:'<p>No se registraron los equipos en las mediciones.</p>');
+  h+=H('Resultados');let sub=0;
+  for(const t of tipos){const X=L.filter(m=>m.tipo===t);h+=`<h3>${sec}.${++sub}. ${esc(TIPOS[t].n)}</h3><p class="met">${esc(a.metodo[t])}</p><table class="res"><thead><tr><th>Nº</th><th>Área</th><th>Puesto / sector</th><th>Fecha</th>${RCOL[t].map(c=>`<th${c[2]?' class="n"':''}>${c[0]}</th>`).join('')}<th>Evaluación</th></tr></thead><tbody>${X.map((m,i)=>{const r=calc(m.tipo,m.datos)||{},p=PUE(m.puestoId);return `<tr><td>${i+1}</td><td>${esc(p?.area||'—')}</td><td>${esc(p?.nombre||'—')}${m.ubic?`<br><small>${esc(m.ubic)}</small>`:''}</td><td>${esc(fmtD(m.fecha,{day:'2-digit',month:'2-digit',year:'numeric'}))}</td>${RCOL[t].map(c=>`<td${c[2]?' class="n"':''}>${c[1](m,r)}</td>`).join('')}<td>${ev(m)}</td></tr>`}).join('')}</tbody></table>`}
+  const evL=L.filter(m=>m.res?.nivel),okn=evL.filter(m=>m.res.nivel==='ok').length;
+  h+=H('Resumen de resultados')+`<table><thead><tr><th>Tipo de medición</th><th class="n">Puntos evaluados</th><th class="n">Cumple / bajo</th><th class="n">Atención / medio</th><th class="n">No cumple / alto</th></tr></thead><tbody>${tipos.map(t=>{const X=L.filter(m=>m.tipo===t);return `<tr><td>${esc(TIPOS[t].n)}</td><td class="n">${X.length}</td><td class="n">${X.filter(m=>m.res?.nivel==='ok').length}</td><td class="n">${X.filter(m=>m.res?.nivel==='alerta').length}</td><td class="n">${X.filter(m=>m.res?.nivel==='no').length}</td></tr>`}).join('')}</tbody></table>${evL.length?`<p><b>${okn} de ${evL.length}</b> puntos evaluados cumplen con la referencia (${fmtN(okn/evL.length*100,0)} %).</p>`:''}`;
+  const malos=L.filter(m=>m.res?.nivel==='no'||m.res?.nivel==='alerta').sort((x,y)=>(x.res.nivel==='no'?0:1)-(y.res.nivel==='no'?0:1));
+  h+=H('Conclusiones y recomendaciones')+(inf.concl?`<p>${esc(inf.concl).replace(/\n/g,'<br>')}</p>`:`<p>${malos.length?`Se identificaron ${malos.filter(m=>m.res.nivel==='no').length} puntos que no cumplen y ${malos.filter(m=>m.res.nivel==='alerta').length} que requieren atención. El detalle y las medidas recomendadas son:`:'Todos los puntos evaluados cumplen con los valores de referencia. Se recomienda mantener las condiciones actuales y repetir las mediciones en la fecha programada.'}</p>`)
+    +(malos.length?`<ol>${malos.map(m=>{const r=calc(m.tipo,m.datos);return `<li><b>${esc(pueN(m.puestoId))} — ${esc(tNom(m))}</b> (${ev(m)}): ${esc(r?.msg||m.res.txt)}${m.recom?`<br><i>Recomendación:</i> ${esc(m.recom)}`:''}</li>`}).join('')}</ol>`:'');
+  if(inf.acc){const X=DB.acciones.filter(x=>x.empresaId===e.id&&(x.estado!=='hecha'||(x.cierre||'')>=(inf.desde||''))).sort((x,y)=>(x.limite||'').localeCompare(y.limite||''));
+    if(X.length)h+=H('Plan de acciones correctivas')+`<table><thead><tr><th>Nº</th><th>Puesto / área</th><th>Acción</th><th>Responsable</th><th>Fecha límite</th><th>Estado</th></tr></thead><tbody>${X.map((x,i)=>`<tr><td>${i+1}</td><td>${x.puestoId?esc(pueN(x.puestoId)):'Toda la empresa'}</td><td>${esc(x.desc)}</td><td>${esc(x.resp||'—')}</td><td>${esc(x.limite?fmtD(x.limite):'—')}</td><td>${accVenc(x)?'<span class="no">Vencida</span>':esc(ACCE[x.estado]?.[0]||'')}${x.estado==='hecha'&&x.cierre?' '+esc(fmtD(x.cierre)):''}</td></tr>`).join('')}</tbody></table>`}
+  const prox=L.map(m=>m.proxima).filter(Boolean).sort()[0];
+  h+=`<p class="nota">Los resultados corresponden a las condiciones existentes en el momento de la medición.${prox?` Próxima medición sugerida: ${esc(fmtD(prox,{day:'numeric',month:'long',year:'numeric'}))}.`:''}</p>
+    <div class="firma"><div class="linea"></div><b>${esc(a.responsable||'Responsable técnico')}</b><br>${esc(a.profesion||'')}${a.registro?'<br>Registro profesional: '+esc(a.registro):''}</div>`;
+  if(!inf.nro||inf.nro===nroDef()){const raw=DB.ajustes.find(x=>x.id==='general')||{id:'general'};const n=+(nro.match(/(\d+)\s*$/)||[])[1];if(n)save('ajustes',{...raw,ultInf:Math.max(+raw.ultInf||0,n)}).catch(()=>{});inf.nro=''}
+  printDoc(`${nro} ${e.nombre}`,h)}
+function printDoc(title,inner){const a=A(),c=/^#[0-9a-f]{6}$/i.test(a.color||'')?a.color:'#1e5aa8';let w=null;try{w=window.open('','_blank')}catch{}
+  if(!w){/* ventanas emergentes bloqueadas: el informe se muestra dentro de la página */const o=document.createElement('div');o.className='repov';o.innerHTML='<div class="repbar"><b>Informe</b><span class="sp"></span><button type="button" class="pri" data-p>Imprimir o guardar PDF</button><button type="button" data-c>Cerrar</button></div><iframe title="Informe"></iframe>';document.body.append(o);
+    w=$('iframe',o).contentWindow;$('[data-c]',o).onclick=()=>o.remove();$('[data-p]',o).onclick=()=>{try{w.print()}catch{toast('No se pudo abrir la impresión en este navegador')}}}
+  w.document.write(`<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>${esc(title)}</title><style>
+  @page{size:A4;margin:16mm 14mm}body{font:12.5px/1.5 "Segoe UI",system-ui,sans-serif;color:#111;max-width:820px;margin:0 auto;padding:16px}
+  .bar{position:sticky;top:0;background:#fff;padding:10px 0;border-bottom:1px solid #ddd;margin-bottom:16px;display:flex;gap:10px;align-items:center}.bar button{font:600 14px inherit;padding:9px 16px;border-radius:8px;border:0;background:${c};color:#fff;cursor:pointer}
+  header{display:flex;justify-content:space-between;gap:12px;border-bottom:2px solid ${c};padding-bottom:6px;margin-bottom:14px;font-size:11px;color:#555}
+  .cover{min-height:900px;display:flex;flex-direction:column;justify-content:center;gap:8px;page-break-after:always}.cover .band{background:${c};color:#fff;font-weight:700;font-size:18px;padding:14px 18px;border-radius:6px;margin-bottom:40px}
+  .cover .k{text-transform:uppercase;letter-spacing:.12em;color:#666;margin:0}.cover h1{font-size:30px;margin:0;color:${c}}.cover .sub{font-size:16px;margin:0 0 30px;color:#333}.cover .emp{font-size:22px;font-weight:700;margin:0 0 20px}
+  h2{font-size:16px;color:${c};border-bottom:1px solid #ccc;padding-bottom:4px;margin:22px 0 8px;page-break-after:avoid}h3{font-size:14px;margin:16px 0 4px;page-break-after:avoid}
+  table{width:100%;border-collapse:collapse;margin:8px 0 12px}th,td{border:1px solid #c9ced6;padding:5px 7px;text-align:left;vertical-align:top}th{background:#eef2f7;font-size:11.5px}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+  table.kv th{width:200px}tr{page-break-inside:avoid}.res td{font-size:12px}small{color:#555}.met{color:#333;margin:0 0 4px}
+  .ok{color:#15803d;font-weight:700}.al{color:#b45309;font-weight:700}.no{color:#b91c1c;font-weight:700}
+  .nota{margin-top:20px;font-size:11.5px;color:#444}.firma{margin-top:70px;width:280px;text-align:center}.firma .linea{border-top:1px solid #222;margin-bottom:6px}
+  @media print{.bar{display:none}body{padding:0}}</style></head><body>
+  <div class="bar"><button onclick="print()">Imprimir o guardar PDF</button><span style="color:#555;font-size:13px">En la ventana de impresión elige «Guardar como PDF» para enviarlo por correo.</span></div>
+  ${inner.replace('</section>','</section><header><span>'+esc(a.nombre)+(a.telefono?' · '+esc(a.telefono):'')+(a.correo?' · '+esc(a.correo):'')+'</span><span>'+esc(title)+'</span></header>')}</body></html>`);w.document.close()}
+
+
+/* ================= vista: ajustes ================= */
+const pares=s=>String(s||'').split('\n').map(l=>l.split('|').map(x=>x.trim())).filter(x=>x[0]);
+V.ajustes=()=>{const a=A(),n=(k,l,s='')=>`<label>${l}<input name="${k}" inputmode="decimal" value="${esc(a[k])}">${s?`<small class="mut" style="font-weight:400">${s}</small>`:''}</label>`;
+  return `<div class="head"><div><h1>Ajustes</h1><p>Datos de tu empresa, valores de referencia y textos del informe</p></div></div>
+  <form id="aj" class="cards">
+  <div class="card"><h2>Tus datos (aparecen en los informes)</h2><div class="g g2">
+    <label>Nombre de la consultora<input name="nombre" value="${esc(a.nombre)}"></label><label>Responsable técnico<input name="responsable" value="${esc(a.responsable)}"></label>
+    <label>Profesión / cargo<input name="profesion" value="${esc(a.profesion)}" placeholder="Ej.: Ing. Industrial, especialista en SySO"></label><label>Registro profesional<input name="registro" value="${esc(a.registro)}"></label>
+    <label>Teléfono<input name="telefono" value="${esc(a.telefono)}"></label><label>Correo<input name="correo" type="email" value="${esc(a.correo)}"></label>
+    <label>Dirección<input name="direccion" value="${esc(a.direccion)}"></label><label>Ciudad<input name="ciudad" value="${esc(a.ciudad)}"></label>
+    <label>Color del sistema e informes<input name="color" type="color" value="${esc(a.color)}" style="padding:3px;width:80px"></label></div></div>
+  <div class="card"><h2>Valores de referencia</h2><p class="warn" style="margin:0 0 12px">Son valores de partida que puedes cambiar. Antes de emitir informes, verifica que coincidan con la normativa boliviana vigente y con lo que pida cada empresa. Cada medición guarda los valores con los que fue evaluada.</p>
+    <div class="cards">
+    <fieldset><legend>${tb('ilum')}</legend><label>Tareas y nivel requerido (una por línea: tarea | lux)<textarea name="tareas" rows="8">${esc(a.tareas.map(x=>x.join(' | ')).join('\n'))}</textarea></label><div class="g g3">${n('unifMin','Uniformidad mínima','mínimo ÷ promedio')}</div></fieldset>
+    <fieldset><legend>${tb('ruido')}</legend><div class="g g4">${n('rCrit','Criterio dB(A) en 8 h')}<label>Tasa de intercambio<select name="rQ">${opts([[3,'3 dB'],[5,'5 dB']],a.rQ)}</select></label>${n('rAcc','Nivel de acción dB(A)')}${n('rPico','Pico máximo dB(C)')}</div></fieldset>
+    <fieldset><legend>${tb('vib')}</legend><div class="g g4">${n('vMbA','Mano-brazo: acción m/s²')}${n('vMbL','Mano-brazo: límite m/s²')}${n('vCeA','Cuerpo entero: acción m/s²')}${n('vCeL','Cuerpo entero: límite m/s²')}</div></fieldset>
+    <fieldset><legend>${tb('fuego')}</legend><div class="g g4">${n('fBajo','Riesgo bajo hasta (MJ/m²)')}${n('fMedio','Riesgo medio hasta (MJ/m²)')}</div><label>Materiales y poder calorífico (material | MJ/kg)<textarea name="materiales" rows="6">${esc(a.materiales.map(x=>x.join(' | ')).join('\n'))}</textarea></label></fieldset>
+    <fieldset><legend>${tb('otro')}</legend><label>Parámetros sugeridos (parámetro | unidad)<textarea name="otros" rows="4">${esc(a.otros.map(x=>x.join(' | ')).join('\n'))}</textarea></label></fieldset>
+    <fieldset><legend>Cada cuánto se vuelve a medir (meses)</legend><div class="g g4">${TK.map(t=>`<label>${TIPOS[t].n}<input name="frec_${t}" inputmode="numeric" value="${esc(a.frec[t])}"></label>`).join('')}</div></fieldset></div></div>
+  <div class="card"><h2>Textos del informe</h2><div class="g"><label>Marco de referencia<textarea name="marco" rows="3">${esc(a.marco)}</textarea></label>${TK.map(t=>`<label>Metodología: ${TIPOS[t].n}<textarea name="met_${t}" rows="3">${esc(a.metodo[t])}</textarea></label>`).join('')}</div></div>
+  <div class="row"><button class="pri" type="submit">Guardar ajustes</button></div></form>
+  <div class="cards" style="margin-top:16px">
+  <div class="card"><h2>Equipos de medición</h2><p class="mut" style="margin:0 0 10px">${DB.equipos.length} equipos registrados${DB.equipos.filter(q=>calEst(q)[1]!=='ok').length?` · ${DB.equipos.filter(q=>calEst(q)[1]==='debe').length} con calibración vencida`:''}</p><a class="btn" href="#equipos">Ver y editar equipos</a></div>
+  <div class="card"><h2>App en el celular</h2><div id="appInst"></div></div>
+  <div class="card"><h2>Respaldo</h2><p class="mut" style="margin:0 0 10px">Descarga una copia de todos los datos. Restaurar agrega o reemplaza los registros del archivo (sirve para pasar del modo demostración a la base de datos).</p><div class="row"><button data-act="backup">Descargar respaldo</button><label class="btn" style="color:var(--ink);font-size:14.5px">Restaurar respaldo<input type="file" id="rest" accept=".json,application/json" hidden></label>${sb?'':'<button data-act="demo">Cargar datos de ejemplo</button>'}</div></div></div>`};
+V.ajustes.after=()=>{instUI();const f=$('#aj');f.onsubmit=async e=>{e.preventDefault();const g=k=>val(f,k);const raw=DB.ajustes.find(x=>x.id==='general')||{id:'general'};
+  const o={...raw};for(const k of ['nombre','responsable','profesion','registro','telefono','correo','direccion','ciudad','color','marco'])o[k]=g(k);
+  for(const k of ['unifMin','rCrit','rQ','rAcc','rPico','vMbA','vMbL','vCeA','vCeL','fBajo','fMedio'])o[k]=num(g(k));
+  if(!(o.rCrit>0&&o.rQ>0)){toast('Revisa los valores de ruido');return}if(o.fMedio<=o.fBajo){toast('El límite de riesgo medio debe ser mayor que el de riesgo bajo');return}
+  o.tareas=pares(g('tareas')).map(([t,v])=>[t,num(v)]).filter(x=>x[1]>0);o.materiales=pares(g('materiales')).map(([t,v])=>[t,num(v)]).filter(x=>x[1]>0);o.otros=pares(g('otros')).map(([t,u])=>[t,u||'']);
+  if(!o.tareas.length){toast('Agrega al menos una tarea con su nivel en lux');return}
+  o.frec=Object.fromEntries(TK.map(t=>[t,num(g('frec_'+t))||12]));o.metodo=Object.fromEntries(TK.map(t=>[t,g('met_'+t)||DEF.metodo[t]]));
+  await guard(()=>save('ajustes',o),'Ajustes guardados');applyBrand();render()};
+  $('#rest').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{const d=JSON.parse(await file.text());if(d.app!=='mediciones-ocupacionales')throw new Error('El archivo no es un respaldo de este sistema');
+    const n=COLS.reduce((s,c)=>s+(d[c]||[]).length,0);if(!confirm(`¿Restaurar ${n} registros del ${d.fecha?fmtD(d.fecha.slice(0,10)):'respaldo'}?`))return;
+    await guard(async()=>{for(const c of COLS)for(const o of d[c]||[])if(o&&o.id)await save(c,o)},'Respaldo restaurado');applyBrand();render()}catch(err){toast(err.message||String(err))}finally{e.target.value=''}}};
+function backup(){const d={app:'mediciones-ocupacionales',v:1,fecha:new Date().toISOString()};for(const c of COLS)d[c]=DB[c];download(`respaldo-mediciones-${digits(today())}.json`,JSON.stringify(d),'application/json')}
+
+/* ================= datos de ejemplo ================= */
+async function demo(){if(DB.empresas.length&&!confirm('Ya hay datos. ¿Agregar empresas y mediciones de ejemplo?'))return;
+  const t=today(),c0=addMo(t,-25),c1=addMo(t,-13),c2=addD(t,-20),a=A(),O=[];const put=(c,o)=>{O.push([c,o]);return o};
+  const Q=[put('equipos',{id:'q'+uid(),nombre:'Luxómetro digital',tipo:'ilum',modelo:'LX-100',serie:'LX-2231',cal:addMo(t,-11),vence:addD(t,35),cert:'Cert. 0451 (ejemplo)'}),
+    put('equipos',{id:'q'+uid(),nombre:'Sonómetro integrador clase 2',tipo:'ruido',modelo:'SN-20',serie:'SN-8812',cal:addMo(t,-5),vence:addMo(t,7),cert:'Cert. 0388 (ejemplo)'}),
+    put('equipos',{id:'q'+uid(),nombre:'Vibrómetro triaxial',tipo:'vib',modelo:'VB-3',serie:'VB-1190',cal:addMo(t,-8),vence:addMo(t,4),cert:'Cert. 0402 (ejemplo)'})];
+  const eq={ilum:Q[0].id,ruido:Q[1].id,vib:Q[2].id};
+  const I=(req,pts,tarea)=>({tipo:'ilum',datos:{tarea:tarea||a.tareas.find(x=>x[1]===req)?.[0]||'Trabajo de precisión media',req:String(req),fuente:'Artificial',turno:'Día',puntos:pts}});
+  const R=(per,pico)=>({tipo:'ruido',datos:{per:per.map(([desc,L,h])=>({desc,L:String(L),h:String(h)})),pico:pico?String(pico):'',clase:'Continuo'}});
+  const Vb=(cat,ops)=>({tipo:'vib',datos:{cat,ops:ops.map(([desc,ax,ay,az,h])=>({desc,ax:String(ax),ay:String(ay),az:String(az),h:String(h)}))}});
+  const F=(area,mat)=>({tipo:'fuego',datos:{area:String(area),mat:mat.map(([desc,kg])=>({desc,kg:String(kg),pc:String(a.materiales.find(x=>x[0]===desc)?.[1]||18)}))}});
+  const Ot=(param,unidad,valor,lim)=>({tipo:'otro',datos:{param,unidad,valor:String(valor),lim:lim==null?'':String(lim),sentido:'max'}});
+  const E=[
+    [{nombre:'Industrias Andinas S.R.L.',nit:'102345026',rubro:'Alimentos',direccion:'Av. Petrolera km 4',contacto:'Ing. Carla Méndez',cargo:'Jefa de Seguridad Industrial',telefono:'70711111',trab:'85'},[
+      ['Producción','Operador de envasadora',6,[[c1,I(500,'320 350 300 340 360'),'Instalar iluminación localizada en la envasadora.'],[c2,I(500,'520 560 540 510 580')],[c1,R([['Envasado',88.5,7]])],[c2,R([['Envasado',86,6],['Pausas y limpieza',75,2]])]]],
+      ['Producción','Operador de caldero',2,[[c2,R([['Sala de calderos',91,4],['Recorridos de control',82,4]],128),'Cabina de control acústica y uso obligatorio de protector auditivo tipo copa.'],[c2,I(300,'210 250 190 230'),'Cambiar luminarias de la sala de calderos.']]],
+      ['Mantenimiento','Mecánico tornero',2,[[c1,I(750,'640 700 680 720','Trabajo de precisión fina')],[c2,I(750,'780 820 760 800','Trabajo de precisión fina')],[c2,Vb('mb',[['Amoladora angular',3.2,4.1,2.8,1.5]]),'Limitar el uso de la amoladora y usar guantes antivibración.']]],
+      ['Oficinas','Asistente administrativo',4,[[c0,I(500,'380 420 400 450')],[c1,I(500,'470 520 490 510')],[c2,I(500,'540 610 580 560')]]],
+      ['Almacén','Montacarguista',3,[[c2,Vb('ce',[['Montacargas a combustión',0.35,0.3,0.62,6]]),'Mantenimiento del asiento y de las ruedas del montacargas.'],[c2,R([['Conducción',83,6]])]]],
+      ['Almacén','Depósito de materia prima',null,[[c2,F(250,[['Papel y cartón',6000],['Plástico (polietileno)',2500],['Madera',4000]]),'Reducir el material almacenado y verificar extintores.']]]]],
+    [{nombre:'Metalmecánica Tunari Ltda.',nit:'204567019',rubro:'Metalmecánica',direccion:'Av. Blanco Galindo km 7',contacto:'Lic. Jorge Rocha',cargo:'Gerente de planta',telefono:'70722222',trab:'32'},[
+      ['Taller','Soldador',3,[[c2,I(500,'610 650 590 700')],[c2,Ot('Temperatura','°C',29,30)]]],
+      ['Taller','Operador de amoladora',2,[[c1,Vb('mb',[['Amoladora de 7 pulgadas',5.1,6.3,4.2,3]]),'Cambiar a amoladora con mango antivibración.'],[c2,Vb('mb',[['Amoladora con mango antivibración',3.0,3.6,2.4,2.5]]),'Rotar al personal para bajar el tiempo de uso.'],[c2,R([['Amolado',95,2.5],['Otras tareas',84,5.5]],135),'Protector auditivo doble (tapón y copa) durante el amolado.']]],
+      ['Taller','Operador de prensa',2,[[c1,R([['Prensa',89,7]],132),'Encapsular la prensa.'],[c2,R([['Prensa con cabina',84,7]],126)]]],
+      ['Patio','Operador de cargador frontal',1,[[c2,Vb('ce',[['Cargador frontal',0.6,0.55,0.95,5]]),'Revisar la suspensión del asiento y el estado del patio.']]]]],
+    [{nombre:'Distribuidora El Valle S.A.',nit:'305678021',rubro:'Comercio y almacenamiento',direccion:'Calle Jordán 456',contacto:'Sra. Patricia Vargas',cargo:'Administradora',telefono:'70733333',trab:'18'},[
+      ['Oficinas','Atención al cliente',3,[[c2,I(500,'460 480 420 500 440'),'Agregar luminarias sobre los mostradores.']]],
+      ['Depósito','Almacén general',null,[[c2,F(600,[['Papel y cartón',12000],['Textiles (algodón)',8000],['Plástico (polietileno)',9000],['Madera',6000]]),'Ordenar el depósito por pasillos y mantener libres las salidas.'],[c2,I(200,'180 220 150 240 210','Almacenes y depósitos')]]],
+      ['Depósito','Auxiliar de despacho',4,[[c2,R([['Despacho',78,8]])],[c2,Ot('Humedad relativa','%',45,null)]]]]]];
+  const ids={};
+  for(const[e0,P]of E){const e=put('empresas',{id:'e'+uid(),ciudad:'Cochabamba',creado:c0,...e0});
+    for(const[area,nombre,trab,M]of P){const p=put('puestos',{id:'u'+uid(),empresaId:e.id,area,nombre,trab:trab?String(trab):'',jornada:'8'});ids[nombre]=p;
+      for(const[fecha,sp,recom]of M){const d={...sp.datos,ref:refOf(sp.tipo)},r=calc(sp.tipo,d);
+        put('mediciones',{id:'m'+uid(),empresaId:e.id,puestoId:p.id,tipo:sp.tipo,fecha,hora:'10:00',equipoId:eq[sp.tipo]||'',tecnico:a.responsable||'Técnico de ejemplo',ubic:'',datos:d,
+          res:{main:r.main,txt:r.txt,lim:r.lim,limV:r.limV,nivel:r.nivel},obs:'',recom:r.nivel==='ok'?'':recom||'',proxima:addMo(fecha,r.nivel==='no'?1:12)})}}}
+  const acc=(n,desc,resp,limite,estado,extra={})=>{const p=ids[n];put('acciones',{id:'a'+uid(),empresaId:p.empresaId,puestoId:p.id,desc,resp,limite,estado,creado:c2,...extra})};
+  acc('Operador de caldero','Instalar cabina de control acústica y exigir protector auditivo tipo copa.','Jefe de mantenimiento',addD(t,15),'pendiente');
+  acc('Operador de caldero','Cambiar luminarias de la sala de calderos.','Jefe de mantenimiento',addD(t,-5),'pendiente');
+  acc('Operador de envasadora','Instalar iluminación localizada LED en la envasadora.','Supervisor de producción',addD(c2,-15),'hecha',{cierre:addD(c2,-12),verif:'Remedición: el promedio pasó de 334 a 542 lux.'});
+  acc('Operador de amoladora','Rotar al personal para reducir el tiempo de uso de la amoladora.','Gerente de planta',addD(t,20),'proceso');
+  acc('Atención al cliente','Agregar luminarias sobre los mostradores.','Administradora',addD(t,25),'pendiente');
+  await guard(async()=>{for(const[c,o]of O)await save(c,o)},'Datos de ejemplo cargados');render()}
+
+/* ================= acciones globales ================= */
+document.addEventListener('click',async e=>{const lk=e.target.closest('a[data-stab],a[data-go-est]');if(lk){if(lk.dataset.stab)stab=lk.dataset.stab;if(lk.dataset.goEst){Object.assign(mf,{emp:'',tipo:'',est:lk.dataset.goEst,q:'',ult:true})}}
+  const b=e.target.closest('[data-act]');if(!b||b.closest('dialog')||b.tagName==='A')return;const A_=b.dataset.act,id=b.dataset.id;
+  if(b.closest('tr.click,.ecard,.li.click')&&b!==b.closest('tr.click,.ecard,.li.click'))e.stopPropagation();
+  switch(A_){
+    case 'emp-new':empDialog();break;
+    case 'emp-edit':empDialog(EMP(id));break;
+    case 'emp-open':etab='puestos';go('empresa/'+id);break;
+    case 'emp-del':delEmp(id);break;
+    case 'pue-new':pueDialog(null,b.dataset.eid);break;
+    case 'pue-edit':pueDialog(PUE(id));break;
+    case 'pue-open':go('puesto/'+id);break;
+    case 'pue-del':delPue(id);break;
+    case 'med-new':medDialog({empresaId:b.dataset.eid||'',puestoId:b.dataset.pid||'',...(b.dataset.tipo?{tipo:b.dataset.tipo}:{})});break;
+    case 'med':medDialog(MED(id));break;
+    case 'acc-new':accDialog({empresaId:b.dataset.eid||'',puestoId:b.dataset.pid||''});break;
+    case 'acc':if(e.target.closest('[data-act=acc-done]'))return;accDialog(DB.acciones.find(x=>x.id===id));break;
+    case 'acc-done':{e.stopPropagation();const x=DB.acciones.find(y=>y.id===id);if(!x)return;await guard(()=>save('acciones',{...x,estado:'hecha',cierre:x.cierre||today()}),'Acción marcada como realizada');render();break}
+    case 'eq-new':eqDialog();break;
+    case 'eq':eqDialog(EQU(id));break;
+    case 'etab':etab=b.dataset.t;render();break;
+    case 'stab':stab=b.dataset.t;render();break;
+    case 'afil':afil=b.dataset.v;render();break;
+    case 'rfil':rfil=b.dataset.v;render();break;
+    case 'mf':mf[b.dataset.k]=b.dataset.v;render();break;
+    case 'inf-emp':infDefaults(id);go('informes');break;
+    case 'informe':informe();break;
+    case 'csv':csv();break;
+    case 'backup':backup();break;
+    case 'instalar':if(instEvt){instEvt.prompt();instEvt.userChoice.finally(()=>{instEvt=null;instUI()})}break;
+    case 'demo':demo();break;
+  }});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-act][tabindex]')&&!e.target.closest('dialog')){e.preventDefault();e.target.click()}});
+
+
+/* ================= sesión ================= */
+let lmode='entrar';
+function showLogin(m){lmode=m;$('#app').hidden=true;$('#login').hidden=false;$('#lErr').textContent='';const nueva=m==='nueva';
+  $('#lTit').textContent=nueva?'Nueva contraseña':m==='olvido'?'Recuperar contraseña':'Iniciar sesión';
+  $('#lSub').textContent=nueva?'Escribe tu nueva contraseña (mínimo 6 caracteres).':m==='olvido'?'Te enviaremos un enlace a tu correo para crear una contraseña nueva.':'Acceso solo para personal autorizado.';
+  $('#lMailL').hidden=nueva;$('#lPassL').hidden=m==='olvido';$('#lPass').value='';$('#lPass').autocomplete=nueva?'new-password':'current-password';
+  $('#lBtn').textContent=nueva?'Guardar contraseña':m==='olvido'?'Enviar enlace':'Entrar';$('#lForgot').hidden=nueva;$('#lForgot').textContent=m==='entrar'?'¿Olvidaste tu contraseña?':'Volver a iniciar sesión';
+  setTimeout(()=>(nueva?$('#lPass'):$('#lMail')).focus(),40)}
+$('#lForgot').onclick=()=>showLogin(lmode==='entrar'?'olvido':'entrar');
+$('#lform').addEventListener('submit',async e=>{e.preventDefault();$('#lErr').textContent='';$('#lBtn').disabled=true;
+  try{const mail=$('#lMail').value.trim(),pass=$('#lPass').value;
+    if(lmode==='entrar'){const{error}=await sb.auth.signInWithPassword({email:mail,password:pass});if(error)throw new Error(/invalid/i.test(error.message)?'Correo o contraseña incorrectos.':error.message)}
+    else if(lmode==='olvido'){const{error}=await sb.auth.resetPasswordForEmail(mail,{redirectTo:location.origin+location.pathname});if(error)throw error;$('#lErr').textContent='Si el correo está registrado, te llegará un enlace en unos minutos.'}
+    else{if(pass.length<6)throw new Error('La contraseña debe tener al menos 6 caracteres.');const{data,error}=await sb.auth.updateUser({password:pass});if(error)throw error;history.replaceState(null,'',location.pathname+'#inicio');toast('Contraseña actualizada');start(data.user)}
+  }catch(err){$('#lErr').textContent=err?.message||String(err)}finally{$('#lBtn').disabled=false}});
+$('#logout').onclick=async()=>{if(sb)await sb.auth.signOut();else location.reload()};
+let started=false;
+async function start(user){me=user;$('#login').hidden=true;$('#app').hidden=false;$('#whoMail').textContent=user?.email||'';if(started)return;started=true;
+  try{await loadAll()}catch(e){$('#view').innerHTML=`<div class="card empty">No se pudieron cargar los datos (${esc(e?.message||e)}). Revisa la conexión y recarga la página.</div>`;started=false;return}
+  applyBrand();render();
+  if(sb){const t={};live=sb.channel('mediciones');for(const c of COLS)live.on('postgres_changes',{event:'*',schema:'public',table:c},()=>{clearTimeout(t[c]);t[c]=setTimeout(async()=>{try{await loadCol(c);if(c==='ajustes')applyBrand();refresh()}catch{}},250)});live.subscribe()}}
+function stop(){me=null;started=false;if(live){sb.removeChannel(live);live=null}for(const c of COLS)DB[c]=[];showLogin('entrar')}
+addEventListener('focus',()=>{if(started&&sb&&!busy())loadAll().then(()=>refresh()).catch(()=>{})});
+
+let instEvt=null;
+const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+function instUI(){const el=$('#appInst');if(!el)return;
+  el.innerHTML=standalone()?'<p class="mut" style="margin:0">El sistema ya está instalado como app en este dispositivo.</p>'
+   :instEvt?'<p class="mut" style="margin:0 0 10px">Instala el sistema como app: queda con su ícono en la pantalla de inicio y se abre a pantalla completa.</p><button class="pri" data-act="instalar">Instalar app</button>'
+   :/iphone|ipad|ipod/i.test(navigator.userAgent)?'<p class="mut" style="margin:0">En iPhone o iPad: abre esta página en <b>Safari</b>, toca <b>Compartir</b> y luego <b>Agregar a inicio</b>.</p>'
+   :'<p class="mut" style="margin:0">En Android: abre esta página en <b>Chrome</b>, toca el menú <b>⋮</b> y luego <b>Instalar app</b> (o <b>Agregar a pantalla principal</b>). En computadora: el ícono de instalar en la barra de direcciones de Chrome o Edge.</p>'}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEvt=e;instUI()});
+addEventListener('appinstalled',()=>{instEvt=null;instUI();toast('App instalada')});
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+setTimeout(async()=>{applyBrand();
+  if(CFG.supabaseUrl&&CFG.supabaseKey){try{if(!window.supabase)await loadScript('vendor/supabase.js');sb=window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseKey);
+      sb.auth.onAuthStateChange((ev,ses)=>setTimeout(()=>{if(ev==='PASSWORD_RECOVERY')showLogin('nueva');else if(ses?.user)start(ses.user);else if(ev==='SIGNED_OUT')stop()},0));
+      const{data:{session}}=await sb.auth.getSession();if(session?.user)start(session.user);else if(!/type=recovery/.test(location.hash))showLogin('entrar')}
+    catch(e){document.body.innerHTML=`<div class="loading">No se pudo conectar con la base de datos: ${esc(e?.message||e)}</div>`}}
+  else{const b=$('#banner');b.hidden=false;b.innerHTML='<b>Demostración:</b> empresas y mediciones de ejemplo; lo que registres queda solo en este navegador. <button class="sm" data-act="demo">Cargar datos de ejemplo</button>';$('#logout').textContent='Recargar';await start(null);if(!DB.empresas.length)await demo()}
+},0);
+</script>
+</body>
+</html>
+
