@@ -212,7 +212,8 @@ dialog{box-shadow:0 0 0 1px var(--rule),0 20px 50px rgb(0 0 0/.25)}
 .cell{width:100%;min-height:52px;flex-direction:column;gap:0;border:1px solid var(--rule);background:#fff;font-size:17px}
 .cell small{font-size:11px;font-weight:500;color:var(--mut)}.cell.bad small{color:var(--red);font-weight:700}
 .cell:hover{border-color:var(--p);background:var(--pl)}
-th{white-space:normal}.inl{display:flex;align-items:center;gap:8px;font-size:13px}.inl select{width:auto;margin:0}
+th{white-space:normal}.emain{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px;align-items:start;margin-bottom:16px}@media(max-width:1100px){.emain{grid-template-columns:minmax(0,1fr)}}
+.li .sm{flex:none}.inl{display:flex;align-items:center;gap:8px;font-size:13px}.inl select{width:auto;margin:0}
 </style>
 <script src="config.js?v=1"></script>
 </head>
@@ -704,14 +705,12 @@ V.empresas=()=>{const s=eq_.toLowerCase(),L=DB.empresas.filter(e=>!s||[e.nombre,
 V.empresas.after=()=>{const i=$('#eq');i.oninput=()=>{eq_=i.value;const p=i.selectionStart;render();const j=$('#eq');j.focus();j.setSelectionRange(p,p)}};
 
 /* ================= vista: ficha de empresa ================= */
-let etab='visitas',etipo='',eanio='';
+let ecy='',etab='med',etipo='',eanio='';
 const yrsOf=L=>[...new Set(L.map(m=>(m.fecha||'').slice(0,4)).filter(Boolean))].sort().reverse();
 V.empresa=id=>{const e=EMP(id);if(!e)return '<div class="card empty">Esta empresa no existe o fue eliminada. <a href="#empresas">Volver a empresas</a></div>';
   const P=puestosDe(id),M=DB.mediciones.filter(m=>m.empresaId===id).sort(ordM),act=actuales(M),bad=act.filter(m=>m.res?.nivel==='no').length,X=DB.acciones.filter(x=>x.empresaId===id).sort((a,b)=>(a.estado==='hecha')-(b.estado==='hecha')||(a.limite||'').localeCompare(b.limite||'')),ap=X.filter(x=>x.estado!=='hecha');
   const tab=(k,l)=>`<button role="tab" aria-selected="${etab===k}" data-act="etab" data-t="${k}">${l}</button>`;
   let body='';
-  if(etab==='visitas')body=`<div class="row" style="margin-bottom:10px"><span class="sp"></span><button class="sm pri" data-act="vis-new" data-eid="${id}">Nuevo código</button></div>${visTable(visDe(id),false)}`;
-  if(etab==='puestos')body=P.length?`<div class="tw"><table><thead><tr><th>Área</th><th>Puesto o sector</th><th class="n hm">Trab.</th><th>Evaluaciones (última de cada tipo)</th><th class="hm">Última</th><th></th></tr></thead><tbody>${P.map(p=>{const u=M.find(m=>m.puestoId===p.id);return `<tr class="click" tabindex="0" data-act="pue-open" data-id="${p.id}"><td>${esc(p.area||'—')}</td><td><b>${esc(p.nombre)}</b></td><td class="n hm">${esc(p.trab||'')}</td><td>${statusPills(p.id)}</td><td class="hm">${u?esc(fmtD(u.fecha)):'—'}</td><td><button class="sm pri" data-act="med-new" data-pid="${p.id}">+ Evaluación</button></td></tr>`}).join('')}</tbody></table></div><p class="mut small" style="margin:10px 0 0">Toca un puesto para ver su historial, o «+ Evaluación» para registrar una nueva.</p>`:'<div class="empty">Esta empresa todavía no tiene puestos. Agrega los puestos o áreas que vas a evaluar.<br><br><button class="pri" data-act="pue-new" data-eid="'+id+'">Agregar puesto</button></div>';
   const yrs=yrsOf(M);if(eanio&&!yrs.includes(eanio))eanio='';
   if(etab==='med'){const Ly=M.filter(m=>!eanio||(m.fecha||'').startsWith(eanio)),Lt=Ly.filter(m=>!etipo||m.tipo===etipo),cnt=t=>Ly.filter(m=>m.tipo===t).length,nv=k=>Lt.filter(m=>m.res?.nivel===k).length;
     const ch=(v,l)=>`<button data-act="etipo" data-v="${v}" aria-pressed="${etipo===v}">${l}</button>`,fu=etipo==='fuego';
@@ -721,15 +720,23 @@ V.empresa=id=>{const e=EMP(id);if(!e)return '<div class="card empty">Esta empres
   if(etab==='anual'){const tt=TK.filter(t=>M.some(m=>m.tipo===t)),ys=yrs.length?yrs:[today().slice(0,4)];
     const cell=(L,t,y)=>{const ev=L.filter(m=>m.res?.nivel),ok=ev.filter(m=>m.res.nivel==='ok').length,no=ev.filter(m=>m.res.nivel==='no').length;return L.length?`<button class="cell${no?' bad':''}" data-act="eopen" data-t="${t}" data-y="${y}">${L.length}<small>${!ev.length?'sin referencia':t==='fuego'?(no?no+' riesgo alto':ev.length-ok?(ev.length-ok)+' riesgo medio':'riesgo bajo'):no?no+' no cumplen':ok+' de '+ev.length+' cumplen'}</small></button>`:'<span class="mut">—</span>'};
     body=tt.length?`<p class="mut small" style="margin-top:0">Cantidad de evaluaciones por año y tipo. Haz clic en una celda para ver el detalle.</p><div class="tw"><table class="mx"><thead><tr><th>Año</th>${tt.map(t=>`<th>${esc(TIPOS[t].n)}</th>`).join('')}<th>Total</th><th></th></tr></thead><tbody>${ys.map(y=>{const Y=M.filter(m=>(m.fecha||'').startsWith(y));return `<tr><td><b>${y}</b></td>${tt.map(t=>`<td>${cell(Y.filter(m=>m.tipo===t),t,y)}</td>`).join('')}<td>${cell(Y,'',y)}</td><td><button class="sm" data-act="inf-anual" data-id="${id}" data-t="" data-y="${y}"${Y.length?'':' disabled'}>Informe anual ${y}</button></td></tr>`}).join('')}</tbody></table></div>`:'<div class="empty">Esta empresa todavía no tiene evaluaciones.</div>'}
+  if(!['med','anual','acc','datos'].includes(etab))etab='med';
+  const pCard=`<div class="card"><div class="secth" style="margin-top:0"><h2>Puestos de trabajo (${P.length})</h2><span class="sp"></span><button class="sm pri" data-act="pue-new" data-eid="${id}">+ Agregar puesto</button></div>${P.length?`<div class="list">${P.map(p=>`<div class="li click" tabindex="0" role="button" data-act="pue-open" data-id="${p.id}"><div class="who"><b>${esc(p.nombre)}</b><small>${esc([p.area,p.trab&&p.trab+' trabajadores'].filter(Boolean).join(' · ')||'—')}</small><div style="margin-top:5px">${statusPills(p.id)}</div></div><button class="sm" data-act="med-new" data-pid="${p.id}">+ Medición</button></div>`).join('')}</div>`:`<div class="empty">Esta empresa todavía no tiene puestos de trabajo.<br><br><button class="pri" data-act="pue-new" data-eid="${id}">Agregar el primer puesto</button></div>`}</div>`;
+  const VY=DB.visitas.filter(v=>v.empresaId===id),cys=[...new Set([today().slice(0,4),...VY.map(v=>(v.fecha||'').slice(0,4)),...yrs])].filter(Boolean).sort().reverse();
+  if(!ecy||!cys.includes(ecy))ecy=VY.map(v=>(v.fecha||'').slice(0,4)).sort().reverse()[0]||today().slice(0,4);
+  const C=VY.filter(v=>(v.fecha||'').startsWith(ecy)).sort((a,b)=>TK.indexOf(a.tipo)-TK.indexOf(b.tipo)||(a.codigo||'').localeCompare(b.codigo||'')),MY=M.filter(m=>(m.fecha||'').startsWith(ecy));
+  const cCard=`<div class="card"><div class="secth" style="margin-top:0"><h2>Códigos y reportes</h2><span class="sp"></span><label class="inl">Año<select id="eCy">${opts(cys.map(y=>[y,y]),ecy)}</select></label></div>
+    ${C.length?`<div class="list">${C.map(v=>{const L=medsV(v.id),no=L.filter(m=>m.res?.nivel==='no').length;return `<div class="li click" tabindex="0" role="button" data-act="vis-open" data-id="${v.id}"><div class="who"><b>${esc(v.codigo)}</b><small>${esc(visTipo(v))} · ${L.length} ${L.length===1?'medición':'mediciones'}${no?` · <span style="color:var(--red);font-weight:600">${no} no cumplen</span>`:''} · ${v.estado==='cerrada'?'Cerrado':'En curso'}</small></div><button class="sm" data-act="med-new" data-vid="${v.id}">+ Medición</button><button class="sm" data-act="inf-vis" data-id="${v.id}"${L.length?'':' disabled'}>Ver reporte</button></div>`}).join('')}</div>`:`<div class="empty">No hay códigos en ${esc(ecy)}.</div>`}
+    <div class="row" style="margin-top:12px"><button class="sm" data-act="vis-new" data-eid="${id}">+ Nuevo código</button><span class="sp"></span><button class="sm pri" data-act="inf-anual" data-id="${id}" data-t="" data-y="${esc(ecy)}"${MY.length?'':' disabled'}>Reporte anual ${esc(ecy)}</button></div></div>`;
   if(etab==='acc')body=`<div class="row" style="margin-bottom:10px"><span class="sp"></span><button class="sm" data-act="acc-new" data-eid="${id}">Nueva acción</button></div>`+accTable(X,false);
   if(etab==='datos')body=`<dl class="dat">${[['Razón social',e.nombre],['NIT',e.nit],['Rubro',e.rubro],['Trabajadores',e.trab],['Dirección',e.direccion],['Ciudad',e.ciudad],['Contacto',[e.contacto,e.cargo].filter(Boolean).join(' — ')],['Teléfono',e.telefono],['Correo',e.correo],['Notas',e.notas]].map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v||'—')}</dd></div>`).join('')}</dl>`;
   return `<p style="margin:0 0 6px"><a href="#empresas">← Empresas</a></p><div class="head"><div><h1>${esc(e.nombre)}</h1><p>${esc([e.rubro,e.nit&&'NIT '+e.nit,e.ciudad].filter(Boolean).join(' · '))}</p></div><span class="sp"></span>
-    <button data-act="emp-edit" data-id="${id}">Editar</button><button data-act="pue-new" data-eid="${id}">Agregar puesto</button><button class="pri" data-act="vis-new" data-eid="${id}">Nuevo código</button></div>
-  <div class="kpis">${kpi('Puestos o áreas',P.length)}${kpi('Evaluaciones',M.length,M[0]?'última: '+esc(fmtD(M[0].fecha)):'')}${kpi('No cumplen hoy',bad,'de '+act.length+' evaluados')}${kpi('Acciones pendientes',ap.length,ap.filter(accVenc).length?`<span style="color:var(--red)">${ap.filter(accVenc).length} vencidas</span>`:'')}</div>
-  <div class="card"><div class="tabs" role="tablist" style="margin-top:0">${tab('visitas','Códigos ('+visDe(id).length+')')}${tab('puestos','Puestos ('+P.length+')')}${tab('med','Evaluaciones por tipo ('+M.length+')')}${tab('anual','Resumen anual')}${tab('acc','Acciones ('+X.length+')')}${tab('datos','Datos')}</div>${body}</div>
+    <button data-act="emp-edit" data-id="${id}">Editar empresa</button><button class="pri" data-act="pue-new" data-eid="${id}">+ Agregar puesto</button></div>
+  <div class="emain">${pCard}${cCard}</div>
+  <div class="card"><h2>Más detalles</h2><div class="tabs" role="tablist" style="margin-top:6px">${tab('med','Evaluaciones por tipo ('+M.length+')')}${tab('anual','Resumen anual')}${tab('acc','Acciones ('+X.length+')')}${tab('datos','Datos')}</div>${body}</div>
   <p style="margin-top:18px"><button class="sm danger" data-act="emp-del" data-id="${id}">Eliminar empresa</button></p>`};
 
-V.empresa.after=()=>{const s=$('#eAnio');if(s)s.onchange=()=>{eanio=s.value;render()}};
+V.empresa.after=()=>{const s=$('#eAnio');if(s)s.onchange=()=>{eanio=s.value;render()};const c=$('#eCy');if(c)c.onchange=()=>{ecy=c.value;render()}};
 /* ================= vista: puesto ================= */
 V.puesto=id=>{const p=PUE(id);if(!p)return '<div class="card empty">Este puesto no existe o fue eliminado. <a href="#empresas">Volver</a></div>';
   const M=DB.mediciones.filter(m=>m.puestoId===id),G={};for(const m of M){const k=mkey(m);(G[k]=G[k]||[]).push(m)}
@@ -740,7 +747,7 @@ V.puesto=id=>{const p=PUE(id);if(!p)return '<div class="card empty">Este puesto 
   ${p.desc?`<p class="card" style="margin:0 0 16px">${esc(p.desc)}</p>`:''}
   <div class="card" style="margin-bottom:16px"><h2>Añadir evaluación</h2><div class="tsel">${TK.map(t=>`<button type="button" class="addev" style="--tc:${TIPOS[t].c}" data-act="med-new" data-pid="${id}" data-tipo="${t}"><svg><use href="#${TIPOS[t].ic}"/></svg>${TIPOS[t].n}</button>`).join('')}</div></div>
   <div class="cards">${grupos.length?grupos.map(L=>{const u=L[L.length-1];return `<div class="card"><div class="secth">${u.tipo==='otro'?`<span class="tb" style="--tc:${TIPOS.otro.c}"><svg><use href="#i-other"/></svg>${esc(tNom(u))}</span>`:tb(u.tipo)}<b>${esc(u.res?.txt||'')}</b>${pillM(u)}<span class="sp"></span>${u.proxima?`<span class="mut small">Próxima medición: ${esc(fmtD(u.proxima))}</span>`:''}<button class="sm" data-act="med-new" data-pid="${id}" data-tipo="${u.tipo}">Evaluar de nuevo</button></div>
-      ${trendSVG(L)}<div class="tw"><table><thead><tr><th>Fecha</th><th class="n">Resultado</th><th class="hm">Referencia</th><th>Evaluación</th><th class="hm">Equipo</th></tr></thead><tbody>${L.slice().reverse().map(m=>`<tr class="click" tabindex="0" data-act="med" data-id="${m.id}"><td>${esc(fmtD(m.fecha))}</td><td class="n"><b>${esc(m.res?.txt||'')}</b></td><td class="hm small mut">${esc(m.res?.lim||'')}</td><td>${pillM(m)}</td><td class="hm small">${esc(eqNom(EQU(m.equipoId))||'—')}</td></tr>`).join('')}</tbody></table></div></div>`}).join('')
+      ${trendSVG(L)}<div class="tw"><table><thead><tr><th>Código</th><th>Fecha</th><th class="n">Resultado</th><th class="hm">Referencia</th><th>Evaluación</th><th class="hm">Equipo</th></tr></thead><tbody>${L.slice().reverse().map(m=>`<tr class="click" tabindex="0" data-act="med" data-id="${m.id}"><td style="white-space:nowrap">${m.visitaId?`<a href="#visita/${m.visitaId}">${esc(visCodN(m.visitaId))}</a>`:'—'}</td><td>${esc(fmtD(m.fecha))}</td><td class="n"><b>${esc(m.res?.txt||'')}</b></td><td class="hm small mut">${esc(m.res?.lim||'')}</td><td>${pillM(m)}</td><td class="hm small">${esc(eqNom(EQU(m.equipoId))||'—')}</td></tr>`).join('')}</tbody></table></div></div>`}).join('')
     :`<div class="card empty">Este puesto todavía no tiene evaluaciones. Elige arriba qué vas a evaluar.</div>`}
   <div class="card"><div class="secth"><h2>Acciones correctivas</h2><span class="sp"></span><button class="sm" data-act="acc-new" data-eid="${p.empresaId}" data-pid="${id}">Nueva acción</button></div>${accTable(X,false)}</div></div>
   <p style="margin-top:18px"><button class="sm danger" data-act="pue-del" data-id="${id}">Eliminar puesto</button></p>`};
@@ -969,7 +976,7 @@ document.addEventListener('click',async e=>{const lk=e.target.closest('a[data-st
   switch(A_){
     case 'emp-new':empDialog();break;
     case 'emp-edit':empDialog(EMP(id));break;
-    case 'emp-open':etab='visitas';etipo='';eanio='';go('empresa/'+id);break;
+    case 'emp-open':etab='med';ecy='';etipo='';eanio='';go('empresa/'+id);break;
     case 'emp-del':delEmp(id);break;
     case 'pue-new':pueDialog(null,b.dataset.eid);break;
     case 'pue-edit':pueDialog(PUE(id));break;
