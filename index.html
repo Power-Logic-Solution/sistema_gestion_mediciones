@@ -472,7 +472,7 @@ function visDialog(v0,eid){const isNew=!v0?.id;const v={id:'v'+uid(),empresaId:e
       await guard(()=>save('visitas',v),isNew?'Código '+v.codigo+' creado':'Cambios guardados');if(isNew)go('visita/'+v.id);else render()}})}
 
 /* --- puesto o área --- */
-function pueDialog(p0,eid){const isNew=!p0;const p={id:'u'+uid(),empresaId:eid,...(p0||{})};
+function pueDialog(p0,eid,pre={}){const isNew=!p0;const p={id:'u'+uid(),empresaId:eid,...pre,...(p0||{})};let otro=false;
   const areas=[...new Set(DB.puestos.filter(x=>x.empresaId===p.empresaId).map(x=>x.area).filter(Boolean))];
   modal({title:isNew?'Nuevo puesto o área':'Editar puesto',body:`<p class="mut small" style="margin:0">${esc(empN(p.empresaId))}</p><div class="g g2">
     <label>Área / sección<input name="area" list="dlAreas" value="${esc(p.area)}" placeholder="Ej.: Producción"><datalist id="dlAreas">${areas.map(a=>`<option value="${esc(a)}">`).join('')}</datalist></label>
@@ -480,7 +480,9 @@ function pueDialog(p0,eid){const isNew=!p0;const p={id:'u'+uid(),empresaId:eid,.
     <label>Trabajadores expuestos<input name="trab" inputmode="numeric" value="${esc(p.trab)}"></label>
     <label>Jornada (horas)<input name="jornada" inputmode="decimal" value="${esc(p.jornada??8)}"></label>
     <label class="span2">Tarea o actividad<textarea name="desc" placeholder="Qué hace el trabajador, máquinas o herramientas que usa">${esc(p.desc)}</textarea></label></div>`,
-    save:async f=>{for(const k of ['area','nombre','trab','jornada','desc'])p[k]=val(f,k);await guard(()=>save('puestos',p),isNew?'Puesto agregado: ahora añade sus evaluaciones':'Cambios guardados');if(isNew)go('puesto/'+p.id);else render()}})}
+    extra:isNew?'<button type="button" data-otro>Guardar y agregar otro</button>':'',
+    onOpen:f=>{const b=$('[data-otro]',f);if(b)b.onclick=()=>{otro=true;f.requestSubmit()};if(isNew&&p.area)f.elements.nombre.focus()},
+    save:async f=>{for(const k of ['area','nombre','trab','jornada','desc'])p[k]=val(f,k);await guard(()=>save('puestos',p),isNew?'Puesto «'+p.nombre+'» agregado':'Cambios guardados');render();if(isNew&&otro)setTimeout(()=>pueDialog(null,p.empresaId,{area:p.area,jornada:p.jornada}),60)}})}
 async function delPue(id){const M=DB.mediciones.filter(m=>m.puestoId===id);if(!confirm(`¿Eliminar el puesto ${pueN(id)}${M.length?` y sus ${M.length} mediciones`:''}?`))return;const eid=PUE(id)?.empresaId;
   await guard(async()=>{for(const m of M)await del('mediciones',m.id);for(const x of DB.acciones.filter(a=>a.puestoId===id))await del('acciones',x.id);await del('puestos',id)},'Puesto eliminado');go('empresa/'+eid)}
 
