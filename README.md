@@ -3,7 +3,7 @@
 Sistema web para consultores de higiene y seguridad ocupacional. Sirve para:
 
 - Registrar empresas cliente y sus puestos o áreas de trabajo.
-- Organizar el trabajo por **códigos por tipo de evaluación** (ILU-2026-001 iluminación, RUI ruido, VIB vibración, CF carga de fuego, OTR otras): las evaluaciones de un código quedan juntas aunque se hagan en días distintos, y su informe sale con un clic.
+- Organizar el trabajo por **reportes con código según su tipo** (ILU-2026-001 iluminación, RUI ruido, VIB vibración, CF carga de fuego, OTR otras): las evaluaciones de un reporte quedan juntas aunque se hagan en días distintos, y su informe sale con un clic.
 - Registrar mediciones de iluminación, ruido, vibración, carga de fuego y otras (temperatura, humedad, polvo…). El sistema calcula los resultados y dice si cumplen.
 - Hacer seguimiento de las acciones correctivas, las próximas mediciones y la calibración de los equipos.
 - Ver las evaluaciones de cada empresa por tipo y por año, con un resumen anual (año × tipo) y una vista general de todas las empresas.
