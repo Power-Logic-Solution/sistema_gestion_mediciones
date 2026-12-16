@@ -180,6 +180,16 @@ tr.click:hover td{background:#f5f8fc}:focus-visible{outline-color:#93c5fd}
 .addev{min-height:44px;gap:8px;font-weight:600}.addev svg{width:18px;height:18px;color:var(--tc)}.addev:hover{border-color:var(--tc);background:color-mix(in srgb,var(--tc) 8%,#fff)}
 .note{font-size:13px;color:var(--mut);background:var(--bg);border-radius:9px;padding:9px 12px}
 @media(max-width:860px){.filters select{min-width:0;flex:1 1 160px}.rows .num{width:70px}.hm{display:none}}
+/* ===== menú por tipo de medición ===== */
+.navl{font-size:10.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:#8fa9c4;padding:16px 12px 4px;min-height:8px}
+.nav a.nt svg{color:var(--tc)}
+.nav a.nt[aria-current=page]{border-left-color:var(--tc)}
+.th1{display:flex;align-items:center;gap:10px}.th1 svg{width:26px;height:26px;color:var(--tc);flex:none}
+a.ecard{color:inherit;text-decoration:none;border-left-color:var(--tc)!important}
+a.ecard:hover,a.ecard:focus-visible{border-color:var(--tc);outline:0}
+.crumb{font-size:13px;margin:0 0 6px}.crumb a{text-decoration:none}
+.tmob{display:none}
+@media(max-width:860px){.nav .nt,.navl{display:none}.tmob{display:flex;gap:8px;overflow-x:auto;margin:0 0 16px;padding-bottom:4px}.tmob a{flex:none;display:inline-flex;align-items:center;gap:6px}.tmob svg{width:17px;height:17px;color:var(--tc)}}
 /* ===== inicio: panel de instrumentos ===== */
 .hero{background:var(--side);color:#fff;padding:22px 24px;display:flex;gap:16px 24px;flex-wrap:wrap;align-items:flex-end;margin-bottom:16px;position:relative;overflow:hidden}
 .hero>*{position:relative}
@@ -285,6 +295,13 @@ th{white-space:normal}.emain{display:grid;grid-template-columns:minmax(0,1.2fr) 
       <a href="#visitas" data-v="visitas"><svg><use href="#i-check"/></svg>Reportes</a>
       <a href="#empresas" data-v="empresas"><svg><use href="#i-build"/></svg>Empresas</a>
       <a href="#informes" data-v="informes"><svg><use href="#i-report"/></svg>Informes</a>
+      <div class="navl">Por tipo de medición</div>
+      <a class="nt" href="#tipo/ilum" data-v="tipo-ilum" style="--tc:#ca8a04"><svg><use href="#i-sun"/></svg>Iluminación</a>
+      <a class="nt" href="#tipo/ruido" data-v="tipo-ruido" style="--tc:#2563eb"><svg><use href="#i-noise"/></svg>Ruido</a>
+      <a class="nt" href="#tipo/vib" data-v="tipo-vib" style="--tc:#7c3aed"><svg><use href="#i-vib"/></svg>Vibración</a>
+      <a class="nt" href="#tipo/fuego" data-v="tipo-fuego" style="--tc:#ea580c"><svg><use href="#i-fire"/></svg>Carga de fuego</a>
+      <a class="nt" href="#tipo/otro" data-v="tipo-otro" style="--tc:#64748b"><svg><use href="#i-other"/></svg>Otras mediciones</a>
+      <div class="navl"></div>
       <a href="#ajustes" data-v="ajustes"><svg><use href="#i-cog"/></svg>Ajustes</a>
     </nav>
     <div class="me"><span id="whoMail"></span><button type="button" id="logout">Cerrar sesión</button></div>
@@ -435,7 +452,7 @@ const V={};let route='inicio',rparam='',pending=false;
 const NAVP={empresa:'empresas',puesto:'empresas',equipos:'ajustes',visita:'visitas',mediciones:'inicio',seguimiento:'inicio'};
 function go(h){if(location.hash!=='#'+h)location.hash=h;else render()}
 function render(){const h=location.hash.slice(1)||'inicio';[route,rparam]=h.split('/');if(!V[route]){route='inicio';rparam=''}
-  const cur=NAVP[route]||route;for(const a of $$('.nav a')){if(a.dataset.v===cur)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
+  const cur=route==='tipo'?'tipo-'+(rparam||'').split(':')[0]:(NAVP[route]||route);for(const a of $$('.nav a')){if(a.dataset.v===cur)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
   const y=route+rparam===render.last?scrollY:0;render.last=route+rparam;
   $('#view').innerHTML=V[route](rparam);pending=false;if(V[route].after)V[route].after(rparam);window.scrollTo(0,y)}
 addEventListener('hashchange',render);
@@ -713,12 +730,6 @@ V.visita=id=>{const v=VIS(id);if(!v)return '<div class="card empty">Este reporte
   ${v.obs?`<div class="card" style="margin-top:16px"><h2>Observaciones</h2><p style="margin:0">${esc(v.obs)}</p></div>`:''}`};
 
 /* ================= vista: inicio ================= */
-const dial=(pct,col)=>{const r=46,cx=60,cy=60,P=(a,rr)=>[(cx-rr*Math.cos(Math.PI*a)).toFixed(2),(cy-rr*Math.sin(Math.PI*a)).toFixed(2)];
-  const arc=(a0,a1,c)=>{const [x0,y0]=P(a0,r),[x1,y1]=P(a1,r);return `<path d="M${x0} ${y0}A${r} ${r} 0 0 1 ${x1} ${y1}" fill="none" stroke="${c}" stroke-width="9"/>`};
-  let g=`<svg class="dial" viewBox="0 0 120 68" aria-hidden="true">${arc(0,.6,'#f4c7c0')}${arc(.6,.85,'#f6dfad')}${arc(.85,1,'#bfe2cb')}`;
-  for(let i=0;i<=10;i++){const [x0,y0]=P(i/10,39),[x1,y1]=P(i/10,i%5?35:32);g+=`<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" stroke="#8796a8" stroke-width="${i%5?1:1.6}"/>`}
-  if(pct!=null){const [x,y]=P(pct/100,37);g+=`<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="${col}" stroke-width="3"/>`}
-  return g+`<circle cx="${cx}" cy="${cy}" r="5" fill="var(--ink)"/></svg>`};
 V.inicio=()=>{const t=today(),yr=t.slice(0,4),act=actuales(),malos=act.filter(m=>m.res?.nivel==='no').sort(ordM),cfg=A();
   const accP=DB.acciones.filter(x=>x.estado!=='hecha'),accV=accP.filter(accVenc);
   const rem=act.filter(m=>m.proxima&&diasA(m.proxima)<=45).sort((x,y)=>x.proxima.localeCompare(y.proxima));
@@ -732,18 +743,37 @@ V.inicio=()=>{const t=today(),yr=t.slice(0,4),act=actuales(),malos=act.filter(m=
     <div class="who"><small>${esc(cfg.nombre)} · ${esc(fmtD(t,{weekday:'long',day:'numeric',month:'long'}))}</small><h1>${sal}${nom?', '+esc(nom):''}</h1>
     <p>En ${yr}: <b>${MY.length}</b> evaluaciones en <b>${empY}</b> empresa${empY===1?'':'s'}${okp!=null?` · <b>${okp}&nbsp;%</b> de los puntos cumple`:''} · <b>${abiertos.length}</b> reporte${abiertos.length===1?'':'s'} en curso${accV.length?` · <b style="color:#ffb4a8">${accV.length} acci${accV.length===1?'ón vencida':'ones vencidas'}</b>`:''}</p></div>
     <div class="row"><button data-act="emp-new">Nueva empresa</button><button class="pri" data-act="vis-new">Nuevo reporte</button></div></section>`;
-  const tipos=TK.filter(k=>k!=='otro'||DB.mediciones.some(m=>m.tipo==='otro'));
-  const inst=`<div class="insts">${tipos.map(k=>{const T=TIPOS[k],fu=k==='fuego',A_=act.filter(m=>m.tipo===k&&m.res?.nivel),ok=A_.filter(m=>m.res.nivel==='ok').length,no=A_.filter(m=>m.res.nivel==='no').length,al=A_.filter(m=>m.res.nivel==='alerta').length,pct=A_.length?Math.round(ok/A_.length*100):null,nY=MY.filter(m=>m.tipo===k).length;
-    return `<a class="inst" href="#visitas" style="--tc:${T.c}" aria-label="${esc(T.n)}: ${pct==null?'sin datos':pct+' % '+(fu?'riesgo bajo':'cumple')}"><div class="ih"><svg><use href="#${T.ic}"/></svg><b>${esc(T.n)}</b><span class="code">${PRE[k]}</span></div>${dial(pct,T.c)}<div class="iv"><b>${pct==null?'—':pct+'&nbsp;%'}</b><span>${pct==null?'sin evaluaciones':fu?'riesgo bajo':'cumple'}</span></div><div class="is">${nY} en ${yr}${no?` · <em>${no} ${fu?'riesgo alto':'no cumple'+(no>1?'n':'')}</em>`:''}${al?` · <span style="color:#b45309;font-weight:600">${al} ${fu?'riesgo medio':'en atención'}</span>`:''}${A_.length&&!no&&!al?' · todo cumple':''}</div></a>`}).join('')}</div>`;
+  const tipos=TK;
+  const tmob=`<div class="tmob">${TK.map(k=>`<a class="btn" href="#tipo/${k}" style="--tc:${TIPOS[k].c}"><svg><use href="#${TIPOS[k].ic}"/></svg>${esc(TIPOS[k].n)}</a>`).join('')}</div>`;
   const cnt=Array.from({length:12},(_,i)=>{const mm=yr+'-'+String(i+1).padStart(2,'0'),L=MY.filter(m=>m.fecha.startsWith(mm));return{tot:L.length,by:tipos.map(k=>[k,L.filter(m=>m.tipo===k).length])}}),mx=Math.max(4,...cnt.map(c=>c.tot)),cm=+t.slice(5,7)-1;
   const meses=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
   const act12=`<div class="card"><h2>Evaluaciones por mes · ${yr}</h2><div class="months">${cnt.map((c,i)=>`<div class="mc${i===cm?' now':''}" title="${meses[i]}: ${c.tot} evaluaciones"><b>${c.tot||''}</b><div class="mb">${c.by.filter(x=>x[1]).map(([k,n])=>`<i style="height:${n/mx*100}%;background:${TIPOS[k].c}"></i>`).join('')}</div><span>${meses[i]}</span></div>`).join('')}</div></div>`;
   const op=abiertos.slice().sort((a,b)=>(b.fecha||'').localeCompare(a.fecha||'')).slice(0,7);
   const opn=`<div class="card"><div class="secth"><h2>Reportes en curso</h2><span class="sp"></span><a href="#visitas">Ver todos</a></div>${op.length?`<div class="open">${op.map(v=>{const M=medsV(v.id),no=M.filter(m=>m.res?.nivel==='no').length;return `<div class="oi" tabindex="0" role="button" data-act="vis-open" data-id="${v.id}"><span class="ctag" style="--tc:${TIPOS[v.tipo]?.c||'#64748b'}">${esc(v.codigo)}</span><div class="who"><b>${esc(empN(v.empresaId))}</b><small>${M.length} evaluaci${M.length===1?'ón':'ones'} · ${esc(visRango(v))}${no?` · <span style="color:var(--red)">${no} no cumple${no>1?'n':''}</span>`:''}</small></div></div>`}).join('')}</div>`:'<div class="empty">No hay reportes abiertos. Pulsa <b>Nuevo reporte</b> para empezar uno.</div>'}</div>`;
-  return hero+inst+`<div class="two"><div class="cards">${act12}
+  return hero+tmob+`<div class="two"><div class="cards">${act12}
     <div class="card"><h2>Requieren atención</h2>${malos.length?`<div class="list">${malos.slice(0,8).map(medLi).join('')}</div>${malos.length>8?`<p><a href="#mediciones" data-go-est="no">Ver las ${malos.length}</a></p>`:''}`:'<div class="empty">Ningún puesto incumple en su última medición.</div>'}</div></div>
   <div class="cards">${opn}<div class="card"><h2>Remediciones próximas</h2>${rem.length?`<div class="list">${rem.slice(0,8).map(m=>`<div class="li"><div class="who"><b>${esc(empN(m.empresaId))}</b><small>${esc(pueN(m.puestoId))} · ${esc(tNom(m))}</small></div><span class="pill ${m.proxima<t?'debe':'part'}"><i></i>${esc(cuando(m.proxima))}</span><button class="sm" data-act="med-new" data-pid="${m.puestoId}" data-tipo="${m.tipo}">Medir</button></div>`).join('')}</div><p><a href="#seguimiento" data-stab="rem">Ver todas</a></p>`:'<div class="empty">Nada para los próximos 45 días.</div>'}</div>
     <div class="card"><h2>Calibración de equipos</h2>${eqs.length?`<div class="list">${eqs.map(q=>{const s=calEst(q);return `<div class="li click" tabindex="0" role="button" data-act="eq" data-id="${q.id}"><div class="who"><b>${esc(q.nombre)}</b><small>${esc([q.marca,q.modelo,q.serie&&'S/N '+q.serie].filter(Boolean).join(' · '))}</small></div><span class="pill ${s[1]}"><i></i>${esc(s[0])}</span></div>`}).join('')}</div>`:DB.equipos.length?'<div class="empty">Todos los equipos con calibración vigente.</div>':'<div class="empty">Registra tus equipos de medición en <a href="#equipos">Equipos</a> para controlar su calibración.</div>'}</div></div></div>`};
+
+/* ================= vista: por tipo de medición ================= */
+let tq_='';
+V.tipo=param=>{const [k,eid]=(param||'').split(':'),T=TIPOS[k];if(!T)return '<div class="card empty">Tipo de medición no encontrado.</div>';
+  const fu=k==='fuego',ML=DB.mediciones.filter(m=>m.tipo===k),VL=DB.visitas.filter(v=>v.tipo===k),pre=PRE[k];
+  const tit=t=>`<h1 class="th1" style="--tc:${T.c}"><svg><use href="#${T.ic}"/></svg>${t}</h1>`;
+  if(!eid){const s=tq_.toLowerCase(),E=DB.empresas.filter(e=>!s||[e.nombre,e.nit,e.rubro,e.ciudad].join(' ').toLowerCase().includes(s)).map(e=>{const M=ML.filter(m=>m.empresaId===e.id),V_=VL.filter(v=>v.empresaId===e.id);return{e,M,V_,ult:M.slice().sort(ordM)[0],no:actuales(M).filter(m=>m.res?.nivel==='no').length,ab:V_.filter(v=>v.estado!=='cerrada').length}}).sort((a,b)=>(b.M.length>0)-(a.M.length>0)||a.e.nombre.localeCompare(b.e.nombre));
+    return `<div class="head"><div>${tit(esc(T.n))}<p>${ML.length} evaluaciones · ${VL.length} reportes ${pre} · elige la empresa</p></div><span class="sp"></span><button class="pri" data-act="vis-new" data-tipo="${k}">Nuevo reporte ${pre}</button></div>
+    <div class="filters"><input class="search" id="tq" type="search" placeholder="Buscar empresa" value="${esc(tq_)}" aria-label="Buscar empresa"></div>
+    ${E.length?`<div class="ecards">${E.map(({e,M,V_,ult,no,ab})=>`<a class="card ecard" href="#tipo/${k}:${e.id}" style="--tc:${T.c}"><div><b>${esc(e.nombre)}</b><div class="mut small">${esc([e.rubro,e.ciudad].filter(Boolean).join(' · ')||'—')}</div></div>
+      <div class="st"><div><b>${V_.length}</b><span>Reportes ${pre}</span></div><div><b>${M.length}</b><span>Evaluaciones</span></div><div><b style="${no?'color:var(--red)':''}">${no}</b><span>${fu?'Riesgo alto':'No cumplen'}</span></div></div>
+      <div class="mut small">${ult?'Última: '+esc(fmtD(ult.fecha)):'Sin evaluaciones de '+esc(T.n.toLowerCase())}${ab?` · ${ab} reporte${ab>1?'s':''} en curso`:''}</div></a>`).join('')}</div>`:`<div class="card empty">${DB.empresas.length?'Ninguna empresa coincide con la búsqueda.':'Todavía no hay empresas. <a href="#empresas">Registra la primera</a>.'}</div>`}`}
+  const e=EMP(eid);if(!e)return `<div class="card empty">Esta empresa no existe. <a href="#tipo/${k}">Volver a ${esc(T.n)}</a></div>`;
+  const M=ML.filter(m=>m.empresaId===eid).sort(ordM),V_=VL.filter(v=>v.empresaId===eid).sort((a,b)=>(b.fecha||'').localeCompare(a.fecha||'')||(b.codigo||'').localeCompare(a.codigo||'')),act=actuales(M),nv=x=>act.filter(m=>m.res?.nivel===x).length;
+  return `<p class="crumb"><a href="#tipo/${k}">${esc(T.n)}</a> / ${esc(e.nombre)}</p>
+  <div class="head"><div>${tit(esc(e.nombre))}<p>${esc(T.n)} · ${V_.length} reporte${V_.length===1?'':'s'} ${pre} · ${M.length} evaluaci${M.length===1?'ón':'ones'}</p></div><span class="sp"></span><a class="btn" href="#empresa/${e.id}">Ficha de la empresa</a><button class="pri" data-act="vis-new" data-tipo="${k}" data-eid="${e.id}">Nuevo reporte ${pre}</button></div>
+  ${act.length?`<div class="sumrow" style="margin-bottom:14px"><b>Situación actual</b><span class="pill ok"><i></i>${fu?'Riesgo bajo':'Cumple'}: ${nv('ok')}</span><span class="pill part"><i></i>${fu?'Riesgo medio':'Atención'}: ${nv('alerta')}</span><span class="pill debe"><i></i>${fu?'Riesgo alto':'No cumple'}: ${nv('no')}</span></div>`:''}
+  <div class="card" style="margin-bottom:16px"><h2>Reportes ${pre}</h2>${V_.length?visTable(V_,false):`<div class="empty">Esta empresa no tiene reportes de ${esc(T.n.toLowerCase())}. Pulsa <b>Nuevo reporte ${pre}</b>.</div>`}</div>
+  <div class="card"><h2>Evaluaciones de ${esc(T.n.toLowerCase())}</h2>${M.length?medTable(M,false):'<div class="empty">Sin evaluaciones todavía.</div>'}</div>`};
+V.tipo.after=()=>{const i=$('#tq');if(i)i.oninput=()=>{tq_=i.value;const p=i.selectionStart;render();const j=$('#tq');j.focus();j.setSelectionRange(p,p)}};
 
 /* ================= vista: empresas ================= */
 let eq_='';
@@ -1042,7 +1072,7 @@ document.addEventListener('click',async e=>{const lk=e.target.closest('a[data-st
     case 'eq-new':eqDialog();break;
     case 'eq':eqDialog(EQU(id));break;
     case 'etab':etab=b.dataset.t;render();break;
-    case 'vis-new':visDialog(null,b.dataset.eid||'');break;
+    case 'vis-new':visDialog(b.dataset.tipo?{tipo:b.dataset.tipo,empresaId:b.dataset.eid||''}:null,b.dataset.eid||'');break;
     case 'vis-edit':visDialog(VIS(id));break;
     case 'vis-open':vtipo='';go('visita/'+id);break;
     case 'vf-tipo':vf.tipo=b.dataset.v;render();break;
