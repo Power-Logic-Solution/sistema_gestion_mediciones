@@ -350,8 +350,15 @@ const TIPOS={
   vib:{n:'Vibración',c:'#7c3aed',ic:'i-vib',eq:'Vibrómetro / acelerómetro'},
   fuego:{n:'Carga de fuego',c:'#ea580c',ic:'i-fire',eq:'Balanza / inventario'},
   otro:{n:'Otra medición',c:'#64748b',ic:'i-other',eq:'Otro'}};
-const TK=Object.keys(TIPOS);
-const DEF={id:'general',nombre:CFG.nombre||'Mediciones Ocupacionales',responsable:'',profesion:'',registro:'',telefono:'',correo:'',direccion:'',ciudad:'Cochabamba',color:CFG.color||'#1e5aa8',ultInf:0,
+const TK_ALL=Object.keys(TIPOS);let TK=TK_ALL.slice();
+// Tipos deshabilitados: sus registros se guardan aparte (HID) y no se muestran, pero no se borran.
+const HID={mediciones:[],visitas:[],equipos:[]};
+function applyTipos(){const act=A().tiposAct;TK=TK_ALL.filter(t=>!Array.isArray(act)||act.includes(t));if(!TK.length)TK=TK_ALL.slice();
+  const vis=o=>!o||!o.tipo||TK.includes(o.tipo);
+  for(const c in HID){const ids=new Set(DB[c].map(o=>o.id)),all=DB[c].concat(HID[c].filter(o=>!ids.has(o.id)));DB[c]=all.filter(vis);HID[c]=all.filter(o=>!vis(o))}
+  document.querySelectorAll('.nav .nt').forEach(a=>{a.style.display=TK.includes((a.dataset.v||'').slice(5))?'':'none'})}
+const fullCol=c=>c in HID?DB[c].concat(HID[c]):DB[c];
+const DEF={id:'general',nombre:CFG.nombre||'Mediciones Ocupacionales',responsable:'',profesion:'',registro:'',telefono:'',correo:'',direccion:'',ciudad:'Cochabamba',color:CFG.color||'#1e5aa8',ultInf:0,tiposAct:['fuego'],
   tareas:[['Pasillos y áreas de circulación',100],['Almacenes y depósitos',200],['Trabajo basto o manual simple',300],['Oficina: trabajo general',300],['Oficina: lectura, escritura y computadora',500],['Trabajo de precisión media',500],['Trabajo de precisión fina',750],['Trabajo muy fino / control de calidad',1000]],
   unifMin:0.5,rCrit:85,rQ:3,rAcc:80,rPico:140,vMbA:2.5,vMbL:5,vCeA:0.5,vCeL:1.15,fBajo:850,fMedio:3400,
   materiales:[['Madera',18.4],['Papel y cartón',16.7],['Textiles (algodón)',16.7],['Plástico (polietileno)',43],['PVC',18],['Caucho',37],['Gasolina',44],['Diésel',43],['GLP',46],['Alcohol etílico',27]],
@@ -381,7 +388,7 @@ const MOTIVOS=['Evaluación inicial','Evaluación periódica','Remedición / seg
 const pillV=v=>v.estado==='cerrada'?'<span class="pill ok"><i></i>Cerrada</span>':'<span class="pill part"><i></i>En curso</span>';
 const tNom=m=>m.tipo==='otro'&&m.datos?.param?m.datos.param:(TIPOS[m.tipo]||TIPOS.otro).n;
 
-async function loadCol(c){
+async function loadCol(c){if(c in HID)HID[c]=[];
   if(sb){const{data,error}=await sb.from(c).select('data');if(error){if(c==='visitas'&&/does not exist|could not find|schema cache/i.test(error.message||'')){DB[c]=[];return}throw error}DB[c]=data.map(r=>r.data).filter(Boolean)}
   else{try{DB[c]=JSON.parse(localStorage.getItem(LSK+c)||'[]')}catch{DB[c]=[]}}
 }
@@ -389,9 +396,9 @@ const loadAll=()=>Promise.all(COLS.map(loadCol));
 async function save(c,o){o.upd=Date.now();if(me?.email)o.por=me.email;
   if(sb){const{error}=await sb.from(c).upsert({id:o.id,data:o,updated_at:new Date().toISOString()});if(error)throw error}
   const L=DB[c],i=L.findIndex(x=>x.id===o.id);if(i<0)L.push(o);else L[i]=o;
-  if(!sb)try{localStorage.setItem(LSK+c,JSON.stringify(L))}catch{}return o}
+  if(!sb)try{localStorage.setItem(LSK+c,JSON.stringify(fullCol(c)))}catch{}return o}
 async function del(c,id){if(sb){const{error}=await sb.from(c).delete().eq('id',id);if(error)throw error}
-  DB[c]=DB[c].filter(x=>x.id!==id);if(!sb)try{localStorage.setItem(LSK+c,JSON.stringify(DB[c]))}catch{}}
+  DB[c]=DB[c].filter(x=>x.id!==id);if(c in HID)HID[c]=HID[c].filter(x=>x.id!==id);if(!sb)try{localStorage.setItem(LSK+c,JSON.stringify(fullCol(c)))}catch{}}
 async function guard(fn,ok){try{const r=await fn();if(ok)toast(ok);return r}catch(e){console.error(e);toast('No se pudo guardar: '+(e?.message||e));throw e}}
 
 /* ================= cálculos ================= */
@@ -451,7 +458,7 @@ const calEst=q=>!q.vence?['Sin fecha','mute']:q.vence<today()?['Calibración ven
 const V={};let route='inicio',rparam='',pending=false;
 const NAVP={empresa:'empresas',puesto:'empresas',equipos:'ajustes',visita:'visitas',mediciones:'inicio',seguimiento:'inicio'};
 function go(h){if(location.hash!=='#'+h)location.hash=h;else render()}
-function render(){const h=location.hash.slice(1)||'inicio';[route,rparam]=h.split('/');if(!V[route]){route='inicio';rparam=''}
+function render(){applyTipos();const h=location.hash.slice(1)||'inicio';[route,rparam]=h.split('/');if(!V[route]){route='inicio';rparam=''}
   const cur=route==='tipo'?'tipo-'+(rparam||'').split(':')[0]:(NAVP[route]||route);for(const a of $$('.nav a')){if(a.dataset.v===cur)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
   const y=route+rparam===render.last?scrollY:0;render.last=route+rparam;
   $('#view').innerHTML=V[route](rparam);pending=false;if(V[route].after)V[route].after(rparam);window.scrollTo(0,y)}
@@ -498,7 +505,7 @@ async function delEmp(id){const VV=DB.visitas.filter(v=>v.empresaId===id),P=DB.p
   await guard(async()=>{for(const x of X)await del('acciones',x.id);for(const m of M)await del('mediciones',m.id);for(const p of P)await del('puestos',p.id);for(const v of VV)await del('visitas',v.id);await del('empresas',id)},'Empresa eliminada');go('empresas')}
 
 /* --- visita (código que agrupa las evaluaciones de un trabajo en la empresa) --- */
-function visDialog(v0,eid){const isNew=!v0?.id;const v={id:'v'+uid(),empresaId:eid||'',tipo:'ilum',fecha:today(),motivo:MOTIVOS[1],estado:'abierta',tecnico:A().responsable,...(v0||{})};if(isNew&&!v.codigo)v.codigo=visCod(v.tipo,v.fecha.slice(0,4));const conMed=medsV(v.id).length>0;
+function visDialog(v0,eid){const isNew=!v0?.id;const v={id:'v'+uid(),empresaId:eid||'',tipo:TK[0],fecha:today(),motivo:MOTIVOS[1],estado:'abierta',tecnico:A().responsable,...(v0||{})};if(isNew&&!v.codigo)v.codigo=visCod(v.tipo,v.fecha.slice(0,4));const conMed=medsV(v.id).length>0;
   if(!DB.empresas.length){toast('Primero registra una empresa');empDialog();return}
   const emps=DB.empresas.slice().sort((a,b)=>a.nombre.localeCompare(b.nombre)).filter(e=>isNew||e.id===v.empresaId);
   modal({title:isNew?'Nuevo reporte':'Editar reporte '+v.codigo,body:`<div><label style="margin-bottom:6px">Tipo de evaluación *</label><div class="tsel" role="radiogroup">${TK.map(t=>`<label style="--tc:${TIPOS[t].c}"><input type="radio" name="vtipo" value="${t}"${v.tipo===t?' checked':''}${conMed&&v.tipo!==t?' disabled':''}><svg><use href="#${TIPOS[t].ic}"/></svg>${TIPOS[t].n} <small class="mut">${PRE[t]}</small></label>`).join('')}</div></div><div class="g g2">
@@ -535,7 +542,7 @@ async function delPue(id){const M=DB.mediciones.filter(m=>m.puestoId===id);if(!c
   await guard(async()=>{for(const m of M)await del('mediciones',m.id);for(const x of DB.acciones.filter(a=>a.puestoId===id))await del('acciones',x.id);await del('puestos',id)},'Puesto eliminado');go('empresa/'+eid)}
 
 /* --- equipo de medición --- */
-function eqDialog(q0){const isNew=!q0;const q={id:'q'+uid(),tipo:'ilum',...(q0||{})};
+function eqDialog(q0){const isNew=!q0;const q={id:'q'+uid(),tipo:TK[0],...(q0||{})};
   modal({title:isNew?'Nuevo equipo':'Editar equipo',body:`<div class="g g2">
     <label class="span2">Equipo *<input name="nombre" required value="${esc(q.nombre)}" placeholder="Ej.: Luxómetro digital"></label>
     <label>Se usa para<select name="tipo">${opts(TK.map(t=>[t,TIPOS[t].n]),q.tipo)}</select></label>
@@ -617,7 +624,7 @@ const resHTML=(t,r)=>!r?'<div class="resbox"><p class="mut">Ingresa los valores 
 
 function medDialog(m0={}){
   if(!DB.empresas.length){toast('Primero registra una empresa');empDialog();return}
-  const a=A(),isNew=!m0.id;const m={id:'m'+uid(),fecha:today(),tipo:'ilum',tecnico:a.responsable,datos:{},...m0};
+  const a=A(),isNew=!m0.id;const m={id:'m'+uid(),fecha:today(),tipo:TK[0],tecnico:a.responsable,datos:{},...m0};
   if(!m.empresaId&&m.puestoId)m.empresaId=PUE(m.puestoId)?.empresaId;
   const fijoV=isNew&&!!VIS(m.visitaId);if(fijoV){m.empresaId=VIS(m.visitaId).empresaId;if(VIS(m.visitaId).tipo)m.tipo=VIS(m.visitaId).tipo}const tFijo=!!(VIS(m.visitaId)?.tipo);
   const emps=DB.empresas.slice().sort((x,y)=>x.nombre.localeCompare(y.nombre)).filter(e=>!fijoV||e.id===m.empresaId);let again=false,proxT=!!(m.proxima&&!isNew);const fijo=isNew&&!!PUE(m.puestoId);
@@ -641,7 +648,7 @@ function medDialog(m0={}){
       <label>Próxima medición<input type="date" name="proxima" value="${esc(m.proxima)}"></label>
       <label class="chk" id="accL" hidden style="align-self:end"><input type="checkbox" name="crearAcc"> Crear acción correctiva con esta recomendación</label></div>`,
     onOpen:(f,d)=>{const E=f.elements;let cur=m.tipo;
-      const tipo=()=>(f.querySelector('input[name=tipo]:checked')||{}).value||'ilum';
+      const tipo=()=>(f.querySelector('input[name=tipo]:checked')||{}).value||TK[0];
       const fillP=()=>{const L=puestosDe(E.empresaId.value);E.puestoId.innerHTML=(L.length?'<option value="">Elegir…</option>':'')+opts(L.map(p=>[p.id,pueN(p.id)]),m.puestoId)+(E.empresaId.value?'<option value="__new">+ Agregar puesto nuevo…</option>':'');if(!L.length&&E.empresaId.value)E.puestoId.value='__new';newP()};
       const newP=()=>{const n=E.puestoId.value==='__new';$('#nPueA',f).hidden=!n;$('#nPueN',f).hidden=!n;E.newPuesto.required=n};
       const fillV=()=>{if(fijoV)return;const eid=E.empresaId.value,t=tipo(),L=visDe(eid).filter(v=>(v.estado!=='cerrada'||v.id===m.visitaId)&&(!v.tipo||v.tipo===t)),keep=L.some(v=>v.id===m.visitaId)?m.visitaId:L[0]?.id;
@@ -666,7 +673,7 @@ function medDialog(m0={}){
       const ag=$('[data-again]',f);if(ag)ag.onclick=()=>{again=true;f.requestSubmit()};
       const dl=$('[data-del]',f);if(dl)dl.onclick=async()=>{if(!confirm('¿Eliminar esta medición?'))return;await guard(()=>del('mediciones',m.id),'Reporte eliminado');d.close();render()};
       const ac=$('[data-acc]',f);if(ac)ac.onclick=()=>{d.close();accDialog({empresaId:m.empresaId,puestoId:m.puestoId,medicionId:m.id,desc:m.recom||''})}},
-    save:async f=>{const t=(f.querySelector('input[name=tipo]:checked')||{}).value||'ilum',dd=readDatos(f,t),keep=!isNew&&m0.tipo===t?m0.datos?.ref:null,r=calc(t,dd,keep);
+    save:async f=>{const t=(f.querySelector('input[name=tipo]:checked')||{}).value||TK[0],dd=readDatos(f,t),keep=!isNew&&m0.tipo===t?m0.datos?.ref:null,r=calc(t,dd,keep);
       if(!r){toast(t==='fuego'?'Ingresa la superficie y al menos un material':'Ingresa los valores medidos');(f.querySelector('#tf input,#tf textarea'))?.focus();again=false;return false}
       const eid=val(f,'empresaId');let pid=val(f,'puestoId');
       if(pid==='__new'){const p={id:'u'+uid(),empresaId:eid,area:val(f,'newArea'),nombre:val(f,'newPuesto'),jornada:'8'};await guard(()=>save('puestos',p));pid=p.id}
@@ -711,7 +718,7 @@ const visTable=(L,emp=true)=>L.length?`<div class="tw"><table><thead><tr><th>Có
 const vf={emp:'',anio:'',tipo:''};
 V.visitas=()=>{const ys=[...new Set(DB.visitas.map(v=>(v.fecha||'').slice(0,4)).filter(Boolean))].sort().reverse();
   const L=DB.visitas.filter(v=>(!vf.tipo||v.tipo===vf.tipo)&&(!vf.emp||v.empresaId===vf.emp)&&(!vf.anio||(v.fecha||'').startsWith(vf.anio))).sort((a,b)=>(b.fecha||'').localeCompare(a.fecha||'')||(b.codigo||'').localeCompare(a.codigo||''));
-  return `<div class="head"><div><h1>Reportes</h1><p>Cada reporte tiene un código según su tipo (ILU iluminación, RUI ruido, VIB vibración, CF carga de fuego, OTR otras) y agrupa las evaluaciones de los puestos de la empresa. Su informe en PDF sale con un clic.</p></div><span class="sp"></span><button class="pri" data-act="vis-new">Nuevo reporte</button></div>
+  return `<div class="head"><div><h1>Reportes</h1><p>Cada reporte tiene un código según su tipo (${TK.map(t=>PRE[t]+' '+TIPOS[t].n.toLowerCase()).join(', ')}) y agrupa las evaluaciones de los puestos de la empresa. Su informe en PDF sale con un clic.</p></div><span class="sp"></span><button class="pri" data-act="vis-new">Nuevo reporte</button></div>
   <div class="filters"><select id="vfEmp" aria-label="Empresa"><option value="">Todas las empresas</option>${opts(DB.empresas.slice().sort((a,b)=>a.nombre.localeCompare(b.nombre)).map(e=>[e.id,e.nombre]),vf.emp)}</select><select id="vfAnio" aria-label="Año"><option value="">Todos los años</option>${opts(ys.map(y=>[y,y]),vf.anio)}</select></div>
   <div class="filters"><div class="chips"><button data-act="vf-tipo" data-v="" aria-pressed="${!vf.tipo}">Todos los tipos</button>${TK.map(t=>`<button data-act="vf-tipo" data-v="${t}" aria-pressed="${vf.tipo===t}">${PRE[t]} · ${esc(TIPOS[t].n)}</button>`).join('')}</div></div>
   <div class="card">${visTable(L)}</div>`};
@@ -972,6 +979,7 @@ const pares=s=>String(s||'').split('\n').map(l=>l.split('|').map(x=>x.trim())).f
 V.ajustes=()=>{const a=A(),n=(k,l,s='')=>`<label>${l}<input name="${k}" inputmode="decimal" value="${esc(a[k])}">${s?`<small class="mut" style="font-weight:400">${s}</small>`:''}</label>`;
   return `<div class="head"><div><h1>Ajustes</h1><p>Datos de tu empresa, valores de referencia y textos del informe</p></div></div>
   <form id="aj" class="cards">
+  <div class="card"><h2>Tipos de medición habilitados</h2><p class="mut" style="margin:0 0 10px">Solo los tipos marcados aparecen en el menú, en los reportes y en los informes. Los datos de los tipos desmarcados no se borran: vuelven a aparecer si los marcas otra vez.</p><div class="tsel">${TK_ALL.map(t=>`<label style="--tc:${TIPOS[t].c}"><input type="checkbox" name="tAct" value="${t}"${TK.includes(t)?' checked':''}><svg><use href="#${TIPOS[t].ic}"/></svg>${TIPOS[t].n}</label>`).join('')}</div></div>
   <div class="card"><h2>Tus datos (aparecen en los informes)</h2><div class="g g2">
     <label>Nombre de la consultora<input name="nombre" value="${esc(a.nombre)}"></label><label>Responsable técnico<input name="responsable" value="${esc(a.responsable)}"></label>
     <label>Profesión / cargo<input name="profesion" value="${esc(a.profesion)}" placeholder="Ej.: Ing. Industrial, especialista en SySO"></label><label>Registro profesional<input name="registro" value="${esc(a.registro)}"></label>
@@ -980,13 +988,13 @@ V.ajustes=()=>{const a=A(),n=(k,l,s='')=>`<label>${l}<input name="${k}" inputmod
     <label>Color del sistema e informes<input name="color" type="color" value="${esc(a.color)}" style="padding:3px;width:80px"></label></div></div>
   <div class="card"><h2>Valores de referencia</h2><p class="warn" style="margin:0 0 12px">Son valores de partida que puedes cambiar. Antes de emitir informes, verifica que coincidan con la normativa boliviana vigente y con lo que pida cada empresa. Cada medición guarda los valores con los que fue evaluada.</p>
     <div class="cards">
-    <fieldset><legend>${tb('ilum')}</legend><label>Tareas y nivel requerido (una por línea: tarea | lux)<textarea name="tareas" rows="8">${esc(a.tareas.map(x=>x.join(' | ')).join('\n'))}</textarea></label><div class="g g3">${n('unifMin','Uniformidad mínima','mínimo ÷ promedio')}</div></fieldset>
-    <fieldset><legend>${tb('ruido')}</legend><div class="g g4">${n('rCrit','Criterio dB(A) en 8 h')}<label>Tasa de intercambio<select name="rQ">${opts([[3,'3 dB'],[5,'5 dB']],a.rQ)}</select></label>${n('rAcc','Nivel de acción dB(A)')}${n('rPico','Pico máximo dB(C)')}</div></fieldset>
-    <fieldset><legend>${tb('vib')}</legend><div class="g g4">${n('vMbA','Mano-brazo: acción m/s²')}${n('vMbL','Mano-brazo: límite m/s²')}${n('vCeA','Cuerpo entero: acción m/s²')}${n('vCeL','Cuerpo entero: límite m/s²')}</div></fieldset>
-    <fieldset><legend>${tb('fuego')}</legend><div class="g g4">${n('fBajo','Riesgo bajo hasta (MJ/m²)')}${n('fMedio','Riesgo medio hasta (MJ/m²)')}</div><label>Materiales y poder calorífico (material | MJ/kg)<textarea name="materiales" rows="6">${esc(a.materiales.map(x=>x.join(' | ')).join('\n'))}</textarea></label></fieldset>
-    <fieldset><legend>${tb('otro')}</legend><label>Parámetros sugeridos (parámetro | unidad)<textarea name="otros" rows="4">${esc(a.otros.map(x=>x.join(' | ')).join('\n'))}</textarea></label></fieldset>
-    <fieldset><legend>Cada cuánto se vuelve a medir (meses)</legend><div class="g g4">${TK.map(t=>`<label>${TIPOS[t].n}<input name="frec_${t}" inputmode="numeric" value="${esc(a.frec[t])}"></label>`).join('')}</div></fieldset></div></div>
-  <div class="card"><h2>Textos del informe</h2><div class="g"><label>Marco de referencia<textarea name="marco" rows="3">${esc(a.marco)}</textarea></label>${TK.map(t=>`<label>Metodología: ${TIPOS[t].n}<textarea name="met_${t}" rows="3">${esc(a.metodo[t])}</textarea></label>`).join('')}</div></div>
+    <fieldset${TK.includes('ilum')?'':' hidden'}><legend>${tb('ilum')}</legend><label>Tareas y nivel requerido (una por línea: tarea | lux)<textarea name="tareas" rows="8">${esc(a.tareas.map(x=>x.join(' | ')).join('\n'))}</textarea></label><div class="g g3">${n('unifMin','Uniformidad mínima','mínimo ÷ promedio')}</div></fieldset>
+    <fieldset${TK.includes('ruido')?'':' hidden'}><legend>${tb('ruido')}</legend><div class="g g4">${n('rCrit','Criterio dB(A) en 8 h')}<label>Tasa de intercambio<select name="rQ">${opts([[3,'3 dB'],[5,'5 dB']],a.rQ)}</select></label>${n('rAcc','Nivel de acción dB(A)')}${n('rPico','Pico máximo dB(C)')}</div></fieldset>
+    <fieldset${TK.includes('vib')?'':' hidden'}><legend>${tb('vib')}</legend><div class="g g4">${n('vMbA','Mano-brazo: acción m/s²')}${n('vMbL','Mano-brazo: límite m/s²')}${n('vCeA','Cuerpo entero: acción m/s²')}${n('vCeL','Cuerpo entero: límite m/s²')}</div></fieldset>
+    <fieldset${TK.includes('fuego')?'':' hidden'}><legend>${tb('fuego')}</legend><div class="g g4">${n('fBajo','Riesgo bajo hasta (MJ/m²)')}${n('fMedio','Riesgo medio hasta (MJ/m²)')}</div><label>Materiales y poder calorífico (material | MJ/kg)<textarea name="materiales" rows="6">${esc(a.materiales.map(x=>x.join(' | ')).join('\n'))}</textarea></label></fieldset>
+    <fieldset${TK.includes('otro')?'':' hidden'}><legend>${tb('otro')}</legend><label>Parámetros sugeridos (parámetro | unidad)<textarea name="otros" rows="4">${esc(a.otros.map(x=>x.join(' | ')).join('\n'))}</textarea></label></fieldset>
+    <fieldset><legend>Cada cuánto se vuelve a medir (meses)</legend><div class="g g4">${TK_ALL.map(t=>`<label${TK.includes(t)?'':' hidden'}>${TIPOS[t].n}<input name="frec_${t}" inputmode="numeric" value="${esc(a.frec[t])}"></label>`).join('')}</div></fieldset></div></div>
+  <div class="card"><h2>Textos del informe</h2><div class="g"><label>Marco de referencia<textarea name="marco" rows="3">${esc(a.marco)}</textarea></label>${TK_ALL.map(t=>`<label${TK.includes(t)?'':' hidden'}>Metodología: ${TIPOS[t].n}<textarea name="met_${t}" rows="3">${esc(a.metodo[t])}</textarea></label>`).join('')}</div></div>
   <div class="row"><button class="pri" type="submit">Guardar ajustes</button></div></form>
   <div class="cards" style="margin-top:16px">
   <div class="card"><h2>Equipos de medición</h2><p class="mut" style="margin:0 0 10px">${DB.equipos.length} equipos registrados${DB.equipos.filter(q=>calEst(q)[1]!=='ok').length?` · ${DB.equipos.filter(q=>calEst(q)[1]==='debe').length} con calibración vencida`:''}</p><a class="btn" href="#equipos">Ver y editar equipos</a></div>
@@ -998,20 +1006,22 @@ V.ajustes.after=()=>{instUI();const f=$('#aj');f.onsubmit=async e=>{e.preventDef
   if(!(o.rCrit>0&&o.rQ>0)){toast('Revisa los valores de ruido');return}if(o.fMedio<=o.fBajo){toast('El límite de riesgo medio debe ser mayor que el de riesgo bajo');return}
   o.tareas=pares(g('tareas')).map(([t,v])=>[t,num(v)]).filter(x=>x[1]>0);o.materiales=pares(g('materiales')).map(([t,v])=>[t,num(v)]).filter(x=>x[1]>0);o.otros=pares(g('otros')).map(([t,u])=>[t,u||'']);
   if(!o.tareas.length){toast('Agrega al menos una tarea con su nivel en lux');return}
-  o.frec=Object.fromEntries(TK.map(t=>[t,num(g('frec_'+t))||12]));o.metodo=Object.fromEntries(TK.map(t=>[t,g('met_'+t)||DEF.metodo[t]]));
+  o.frec=Object.fromEntries(TK_ALL.map(t=>[t,num(g('frec_'+t))||12]));o.metodo=Object.fromEntries(TK_ALL.map(t=>[t,g('met_'+t)||DEF.metodo[t]]));
+  o.tiposAct=[...f.querySelectorAll('input[name=tAct]:checked')].map(x=>x.value);if(!o.tiposAct.length){toast('Deja al menos un tipo de medición habilitado');return}
   await guard(()=>save('ajustes',o),'Ajustes guardados');applyBrand();render()};
   $('#rest').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{const d=JSON.parse(await file.text());if(d.app!=='mediciones-ocupacionales')throw new Error('El archivo no es un respaldo de este sistema');
     const n=COLS.reduce((s,c)=>s+(d[c]||[]).length,0);if(!confirm(`¿Restaurar ${n} registros del ${d.fecha?fmtD(d.fecha.slice(0,10)):'respaldo'}?`))return;
     await guard(async()=>{for(const c of COLS)for(const o of d[c]||[])if(o&&o.id)await save(c,o)},'Respaldo restaurado');applyBrand();render()}catch(err){toast(err.message||String(err))}finally{e.target.value=''}}};
-function backup(){const d={app:'mediciones-ocupacionales',v:1,fecha:new Date().toISOString()};for(const c of COLS)d[c]=DB[c];download(`respaldo-mediciones-${digits(today())}.json`,JSON.stringify(d),'application/json')}
+function backup(){const d={app:'mediciones-ocupacionales',v:1,fecha:new Date().toISOString()};for(const c of COLS)d[c]=fullCol(c);download(`respaldo-mediciones-${digits(today())}.json`,JSON.stringify(d),'application/json')}
 
 /* ================= datos de ejemplo ================= */
 async function demo(){if(DB.empresas.length&&!confirm('Ya hay datos. ¿Agregar empresas y mediciones de ejemplo?'))return;
   const t=today(),c0=addMo(t,-25),c1=addMo(t,-13),c2=addD(t,-20),a=A(),O=[];const put=(c,o)=>{O.push([c,o]);return o};
   const Q=[put('equipos',{id:'q'+uid(),nombre:'Luxómetro digital',tipo:'ilum',modelo:'LX-100',serie:'LX-2231',cal:addMo(t,-11),vence:addD(t,35),cert:'Cert. 0451 (ejemplo)'}),
     put('equipos',{id:'q'+uid(),nombre:'Sonómetro integrador clase 2',tipo:'ruido',modelo:'SN-20',serie:'SN-8812',cal:addMo(t,-5),vence:addMo(t,7),cert:'Cert. 0388 (ejemplo)'}),
-    put('equipos',{id:'q'+uid(),nombre:'Vibrómetro triaxial',tipo:'vib',modelo:'VB-3',serie:'VB-1190',cal:addMo(t,-8),vence:addMo(t,4),cert:'Cert. 0402 (ejemplo)'})];
-  const eq={ilum:Q[0].id,ruido:Q[1].id,vib:Q[2].id};
+    put('equipos',{id:'q'+uid(),nombre:'Vibrómetro triaxial',tipo:'vib',modelo:'VB-3',serie:'VB-1190',cal:addMo(t,-8),vence:addMo(t,4),cert:'Cert. 0402 (ejemplo)'}),
+    put('equipos',{id:'q'+uid(),nombre:'Balanza digital de plataforma 300 kg',tipo:'fuego',modelo:'BP-300',serie:'BP-5521',cal:addMo(t,-4),vence:addMo(t,8),cert:'Cert. 0415 (ejemplo)'})];
+  const eq={ilum:Q[0].id,ruido:Q[1].id,vib:Q[2].id,fuego:Q[3].id};
   const I=(req,pts,tarea)=>({tipo:'ilum',datos:{tarea:tarea||a.tareas.find(x=>x[1]===req)?.[0]||'Trabajo de precisión media',req:String(req),fuente:'Artificial',turno:'Día',puntos:pts}});
   const R=(per,pico)=>({tipo:'ruido',datos:{per:per.map(([desc,L,h])=>({desc,L:String(L),h:String(h)})),pico:pico?String(pico):'',clase:'Continuo'}});
   const Vb=(cat,ops)=>({tipo:'vib',datos:{cat,ops:ops.map(([desc,ax,ay,az,h])=>({desc,ax:String(ax),ay:String(ay),az:String(az),h:String(h)}))}});
@@ -1024,15 +1034,22 @@ async function demo(){if(DB.empresas.length&&!confirm('Ya hay datos. ¿Agregar e
       ['Mantenimiento','Mecánico tornero',2,[[c1,I(750,'640 700 680 720','Trabajo de precisión fina')],[c2,I(750,'780 820 760 800','Trabajo de precisión fina')],[c2,Vb('mb',[['Amoladora angular',3.2,4.1,2.8,1.5]]),'Limitar el uso de la amoladora y usar guantes antivibración.']]],
       ['Oficinas','Asistente administrativo',4,[[c0,I(500,'380 420 400 450')],[c1,I(500,'470 520 490 510')],[c2,I(500,'540 610 580 560')]]],
       ['Almacén','Montacarguista',3,[[c2,Vb('ce',[['Montacargas a combustión',0.35,0.3,0.62,6]]),'Mantenimiento del asiento y de las ruedas del montacargas.'],[c2,R([['Conducción',83,6]])]]],
-      ['Almacén','Depósito de materia prima',null,[[c2,F(250,[['Papel y cartón',6000],['Plástico (polietileno)',2500],['Madera',4000]]),'Reducir el material almacenado y verificar extintores.']]]]],
+      ['Almacén','Depósito de materia prima',null,[[c1,F(250,[['Papel y cartón',9000],['Plástico (polietileno)',14000],['Madera',6000]]),'Riesgo alto: reducir el stock de plástico, separar por pasillos y agregar extintores.'],[c2,F(250,[['Papel y cartón',6000],['Plástico (polietileno)',2500],['Madera',4000]]),'Reducir el material almacenado y verificar extintores.']]],
+      ['Producción','Sala de envasado',null,[[c2,F(400,[['Plástico (polietileno)',3000],['Papel y cartón',4000]])]]],
+      ['Mantenimiento','Depósito de combustibles',null,[[c2,F(60,[['Diésel',800],['Gasolina',200],['Caucho',300]]),'Bandeja antiderrame y extintor tipo B junto a los tambores.']]],
+      ['Oficinas','Archivo',null,[[c1,F(30,[['Papel y cartón',1200],['Madera',400]]),'Depurar el archivo y digitalizar documentos antiguos.'],[c2,F(30,[['Papel y cartón',700],['Madera',400]])]]]]],
     [{nombre:'Metalmecánica Tunari Ltda.',nit:'204567019',rubro:'Metalmecánica',direccion:'Av. Blanco Galindo km 7',contacto:'Lic. Jorge Rocha',cargo:'Gerente de planta',telefono:'70722222',trab:'32'},[
       ['Taller','Soldador',3,[[c2,I(500,'610 650 590 700')],[c2,Ot('Temperatura','°C',29,30)]]],
       ['Taller','Operador de amoladora',2,[[c1,Vb('mb',[['Amoladora de 7 pulgadas',5.1,6.3,4.2,3]]),'Cambiar a amoladora con mango antivibración.'],[c2,Vb('mb',[['Amoladora con mango antivibración',3.0,3.6,2.4,2.5]]),'Rotar al personal para bajar el tiempo de uso.'],[c2,R([['Amolado',95,2.5],['Otras tareas',84,5.5]],135),'Protector auditivo doble (tapón y copa) durante el amolado.']]],
       ['Taller','Operador de prensa',2,[[c1,R([['Prensa',89,7]],132),'Encapsular la prensa.'],[c2,R([['Prensa con cabina',84,7]],126)]]],
-      ['Patio','Operador de cargador frontal',1,[[c2,Vb('ce',[['Cargador frontal',0.6,0.55,0.95,5]]),'Revisar la suspensión del asiento y el estado del patio.']]]]],
+      ['Patio','Operador de cargador frontal',1,[[c2,Vb('ce',[['Cargador frontal',0.6,0.55,0.95,5]]),'Revisar la suspensión del asiento y el estado del patio.']]],
+      ['Taller','Almacén de pinturas y solventes',null,[[c2,F(40,[['Alcohol etílico',600],['Diésel',400],['Plástico (polietileno)',300]]),'Gabinete para inflamables y ventilación del almacén.']]],
+      ['Patio','Depósito de GLP',null,[[c2,F(25,[['GLP',1500]]),'Jaula ventilada para garrafas y señalización de no fumar.']]],
+      ['Oficinas','Oficina de planta',null,[[c2,F(80,[['Papel y cartón',800],['Madera',600]])]]]]],
     [{nombre:'Distribuidora El Valle S.A.',nit:'305678021',rubro:'Comercio y almacenamiento',direccion:'Calle Jordán 456',contacto:'Sra. Patricia Vargas',cargo:'Administradora',telefono:'70733333',trab:'18'},[
       ['Oficinas','Atención al cliente',3,[[c2,I(500,'460 480 420 500 440'),'Agregar luminarias sobre los mostradores.']]],
-      ['Depósito','Almacén general',null,[[c2,F(600,[['Papel y cartón',12000],['Textiles (algodón)',8000],['Plástico (polietileno)',9000],['Madera',6000]]),'Ordenar el depósito por pasillos y mantener libres las salidas.'],[c2,I(200,'180 220 150 240 210','Almacenes y depósitos')]]],
+      ['Depósito','Almacén general',null,[[c1,F(600,[['Papel y cartón',14000],['Textiles (algodón)',10000],['Plástico (polietileno)',15000],['Madera',8000]]),'Bajar el stock acumulado y despejar pasillos.'],[c2,F(600,[['Papel y cartón',12000],['Textiles (algodón)',8000],['Plástico (polietileno)',9000],['Madera',6000]]),'Ordenar el depósito por pasillos y mantener libres las salidas.'],[c2,I(200,'180 220 150 240 210','Almacenes y depósitos')]]],
+      ['Depósito','Depósito de colchones',null,[[c2,F(150,[['Textiles (algodón)',9000],['Plástico (polietileno)',9000]]),'Riesgo alto: dividir el depósito con muro cortafuego o instalar rociadores.']]],
       ['Depósito','Auxiliar de despacho',4,[[c2,R([['Despacho',78,8]])],[c2,Ot('Humedad relativa','%',45,null)]]]]]];
   const ids={},VK={};let sh=0;
   for(const[e0,P]of E){const e=put('empresas',{id:'e'+uid(),ciudad:'Cochabamba',creado:c0,...e0});
