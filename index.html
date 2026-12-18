@@ -255,6 +255,11 @@ dialog{box-shadow:0 0 0 1px var(--rule),0 20px 50px rgb(0 0 0/.25)}
 .cell:hover{border-color:var(--p);background:var(--pl)}
 th{white-space:normal}.emain{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px;align-items:start;margin-bottom:16px}@media(max-width:1100px){.emain{grid-template-columns:minmax(0,1fr)}}
 .li .sm{flex:none}.inl{display:flex;align-items:center;gap:8px;font-size:13px}.inl select{width:auto;margin:0}
+.tblock{position:fixed;inset:0;z-index:999;background:rgba(10,25,50,.94);display:flex;align-items:center;justify-content:center;padding:20px}
+.tblock .tbx{background:#fff;color:#0f172a;max-width:480px;width:100%;padding:28px 26px;border-top:6px solid var(--acc,#1e5aa8)}
+.tblock h2{margin:0 0 8px;font-size:22px;text-transform:none;letter-spacing:0;color:#0f172a}.tblock p{margin:0 0 14px;line-height:1.5}.tblock .bt{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+.tblock .bt a{display:inline-block;padding:11px 16px;font-weight:700;text-decoration:none;border:1px solid #0f172a;color:#0f172a}.tblock .bt a.pri{background:#1e5aa8;border-color:#1e5aa8;color:#fff}
+.tblock form{display:flex;gap:8px;border-top:1px solid #ddd;padding-top:14px;margin:0}.tblock form button{width:auto}.tblock input{flex:1;padding:9px;font:inherit;border:1px solid #999}
 </style>
 <script src="config.js?v=1"></script>
 </head>
@@ -1129,6 +1134,15 @@ $('#lform').addEventListener('submit',async e=>{e.preventDefault();$('#lErr').te
   }catch(err){$('#lErr').textContent=err?.message||String(err)}finally{$('#lBtn').disabled=false}});
 $('#logout').onclick=async()=>{if(sb)await sb.auth.signOut();else location.reload()};
 let started=false;
+const TRIAL={dias:7,k:'med-demo-inicio',lic:'med-licencia',h:'309a36980bcd3a3c68ff3d528dad6c9a15419a83576870667ab8fa2b9de4e285',wa:'59173790000',tel:'73790000'};
+async function sha(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+function trial(b){let lic='',t0=0;try{lic=localStorage.getItem(TRIAL.lic);t0=+localStorage.getItem(TRIAL.k)||0;if(!t0){t0=Date.now();localStorage.setItem(TRIAL.k,String(t0))}}catch(e){t0=Date.now()}
+  if(lic===TRIAL.h)return;const left=Math.ceil((t0+TRIAL.dias*864e5-Date.now())/864e5),wa=m=>`https://wa.me/${TRIAL.wa}?text=${encodeURIComponent(m)}`;
+  if(left>0){b.innerHTML+=` <b>Te ${left===1?'queda 1 día':'quedan '+left+' días'} de prueba.</b> Para usarlo en tu consultora, <a href="${wa('Hola, quiero el sistema de mediciones ocupacionales.')}" target="_blank" rel="noopener">contáctanos por WhatsApp</a> o al ${TRIAL.tel}.`;return}
+  const o=document.createElement('div');o.className='tblock';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');
+  o.innerHTML=`<div class="tbx"><h2>Terminó la semana de demostración</h2><p>Gracias por probar el <b>Sistema de Mediciones Ocupacionales</b>. Para seguir usándolo con tus empresas, usuarios y datos guardados en la nube, contáctanos.</p><div class="bt"><a class="pri" href="${wa('Hola, terminó la demo del sistema de mediciones ocupacionales y quiero contratarlo.')}" target="_blank" rel="noopener">Escribir por WhatsApp</a><a href="tel:+591${TRIAL.tel}">Llamar al ${TRIAL.tel}</a></div><p style="font-size:13px;color:#555;margin:0 0 6px">Power Logic Solutions · Cochabamba, Bolivia</p><form id="tlic"><input id="tcod" placeholder="Código de activación" autocomplete="off" aria-label="Código de activación"><button type="submit">Activar</button></form></div>`;
+  document.body.appendChild(o);$('#app').setAttribute('inert','');
+  o.querySelector('#tlic').onsubmit=async e=>{e.preventDefault();const c=o.querySelector('#tcod').value.trim().toUpperCase();if(c&&await sha(c)===TRIAL.h){try{localStorage.setItem(TRIAL.lic,TRIAL.h)}catch(x){}o.remove();$('#app').removeAttribute('inert');toast('Sistema activado')}else toast('Código no válido')}}
 async function start(user){me=user;$('#login').hidden=true;$('#app').hidden=false;$('#whoMail').textContent=user?.email||'';if(started)return;started=true;
   try{await loadAll()}catch(e){$('#view').innerHTML=`<div class="card empty">No se pudieron cargar los datos (${esc(e?.message||e)}). Revisa la conexión y recarga la página.</div>`;started=false;return}
   applyBrand();render();
@@ -1152,7 +1166,7 @@ setTimeout(async()=>{applyBrand();
       sb.auth.onAuthStateChange((ev,ses)=>setTimeout(()=>{if(ev==='PASSWORD_RECOVERY')showLogin('nueva');else if(ses?.user)start(ses.user);else if(ev==='SIGNED_OUT')stop()},0));
       const{data:{session}}=await sb.auth.getSession();if(session?.user)start(session.user);else if(!/type=recovery/.test(location.hash))showLogin('entrar')}
     catch(e){document.body.innerHTML=`<div class="loading">No se pudo conectar con la base de datos: ${esc(e?.message||e)}</div>`}}
-  else{const b=$('#banner');b.hidden=false;b.innerHTML='<b>Demostración:</b> empresas y mediciones de ejemplo; lo que registres queda solo en este navegador.';$('#logout').textContent='Recargar';await start(null);if(!DB.empresas.length)await demo()}
+  else{const b=$('#banner');b.hidden=false;b.innerHTML='<b>Demostración:</b> empresas y mediciones de ejemplo; lo que registres queda solo en este navegador.';$('#logout').textContent='Recargar';await start(null);if(!DB.empresas.length)await demo();trial(b)}
 },0);
 </script>
 </body>
