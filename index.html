@@ -1014,8 +1014,10 @@ function backup(){const d={app:'mediciones-ocupacionales',v:1,fecha:new Date().t
 
 /* ================= limpieza de los datos de ejemplo de versiones anteriores ================= */
 const EMP_DEMO=['Industrias Andinas S.R.L.','Metalmecánica Tunari Ltda.','Distribuidora El Valle S.A.'];
-async function quitarEjemplosDemo(){if(localStorage.getItem('med-demo-vacia'))return;localStorage.setItem('med-demo-vacia','1');
-  const E=DB.empresas.filter(e=>EMP_DEMO.includes(e.nombre)).map(e=>e.id),Q=fullCol('equipos').filter(q=>/\(ejemplo\)$/.test(q.cert||''));if(!E.length&&!Q.length)return;const de=o=>E.includes(o.empresaId);for(const q of Q)await del('equipos',q.id);
+const NIT_DEMO=['102345026','204567019','305678021'];
+// Se revisa en cada carga: así también se limpian ejemplos que haya cargado una copia vieja de la página.
+async function quitarEjemplosDemo(){
+  const E=DB.empresas.filter(e=>EMP_DEMO.includes(e.nombre)&&NIT_DEMO.includes(String(e.nit||''))).map(e=>e.id),Q=fullCol('equipos').filter(q=>/\(ejemplo\)$/.test(q.cert||''));if(!E.length&&!Q.length)return;const de=o=>E.includes(o.empresaId);for(const q of Q)await del('equipos',q.id);
   for(const m of fullCol('mediciones').filter(de))await del('mediciones',m.id);for(const v of fullCol('visitas').filter(de))await del('visitas',v.id);
   for(const x of DB.acciones.filter(de))await del('acciones',x.id);for(const p of DB.puestos.filter(de))await del('puestos',p.id);for(const id of E)await del('empresas',id);render()}
 
@@ -1111,7 +1113,7 @@ setTimeout(async()=>{applyBrand();
       sb.auth.onAuthStateChange((ev,ses)=>setTimeout(()=>{if(ev==='PASSWORD_RECOVERY')showLogin('nueva');else if(ses?.user)start(ses.user);else if(ev==='SIGNED_OUT')stop()},0));
       const{data:{session}}=await sb.auth.getSession();if(session?.user)start(session.user);else if(!/type=recovery/.test(location.hash))showLogin('entrar')}
     catch(e){document.body.innerHTML=`<div class="loading">No se pudo conectar con la base de datos: ${esc(e?.message||e)}</div>`}}
-  else{const b=$('#banner');b.hidden=false;b.innerHTML='<b>Demostración:</b> lo que registres queda guardado solo en este navegador.';$('#logout').textContent='Recargar';await start(null);localStorage.setItem('med-demo-vacia',DB.empresas.length?(localStorage.getItem('med-demo-vacia')||''):'1');await quitarEjemplosDemo();trial(b)}
+  else{const b=$('#banner');b.hidden=false;b.innerHTML='<b>Demostración:</b> lo que registres queda guardado solo en este navegador.';$('#logout').textContent='Recargar';await start(null);await quitarEjemplosDemo();trial(b)}
 },0);
 </script>
 </body>
