@@ -1012,60 +1012,7 @@ V.ajustes.after=()=>{instUI();const f=$('#aj');f.onsubmit=async e=>{e.preventDef
     await guard(async()=>{for(const c of COLS)for(const o of d[c]||[])if(o&&o.id)await save(c,o)},'Respaldo restaurado');applyBrand();render()}catch(err){toast(err.message||String(err))}finally{e.target.value=''}}};
 function backup(){const d={app:'mediciones-ocupacionales',v:1,fecha:new Date().toISOString()};for(const c of COLS)d[c]=fullCol(c);download(`respaldo-mediciones-${digits(today())}.json`,JSON.stringify(d),'application/json')}
 
-/* ================= datos de ejemplo ================= */
-async function demo(){if(DB.empresas.length&&!confirm('Ya hay datos. ¿Agregar empresas y puestos de ejemplo?'))return;
-  const t=today(),c0=addMo(t,-25),c1=addMo(t,-13),c2=addD(t,-20),a=A(),O=[];const put=(c,o)=>{O.push([c,o]);return o};
-  const Q=[put('equipos',{id:'q'+uid(),nombre:'Luxómetro digital',tipo:'ilum',modelo:'LX-100',serie:'LX-2231',cal:addMo(t,-11),vence:addD(t,35),cert:'Cert. 0451 (ejemplo)'}),
-    put('equipos',{id:'q'+uid(),nombre:'Sonómetro integrador clase 2',tipo:'ruido',modelo:'SN-20',serie:'SN-8812',cal:addMo(t,-5),vence:addMo(t,7),cert:'Cert. 0388 (ejemplo)'}),
-    put('equipos',{id:'q'+uid(),nombre:'Vibrómetro triaxial',tipo:'vib',modelo:'VB-3',serie:'VB-1190',cal:addMo(t,-8),vence:addMo(t,4),cert:'Cert. 0402 (ejemplo)'}),
-    put('equipos',{id:'q'+uid(),nombre:'Balanza digital de plataforma 300 kg',tipo:'fuego',modelo:'BP-300',serie:'BP-5521',cal:addMo(t,-4),vence:addMo(t,8),cert:'Cert. 0415 (ejemplo)'})];
-  const eq={ilum:Q[0].id,ruido:Q[1].id,vib:Q[2].id,fuego:Q[3].id};
-  const I=(req,pts,tarea)=>({tipo:'ilum',datos:{tarea:tarea||a.tareas.find(x=>x[1]===req)?.[0]||'Trabajo de precisión media',req:String(req),fuente:'Artificial',turno:'Día',puntos:pts}});
-  const R=(per,pico)=>({tipo:'ruido',datos:{per:per.map(([desc,L,h])=>({desc,L:String(L),h:String(h)})),pico:pico?String(pico):'',clase:'Continuo'}});
-  const Vb=(cat,ops)=>({tipo:'vib',datos:{cat,ops:ops.map(([desc,ax,ay,az,h])=>({desc,ax:String(ax),ay:String(ay),az:String(az),h:String(h)}))}});
-  const F=(area,mat)=>({tipo:'fuego',datos:{area:String(area),mat:mat.map(([desc,kg])=>({desc,kg:String(kg),pc:String(a.materiales.find(x=>x[0]===desc)?.[1]||18)}))}});
-  const Ot=(param,unidad,valor,lim)=>({tipo:'otro',datos:{param,unidad,valor:String(valor),lim:lim==null?'':String(lim),sentido:'max'}});
-  const E=[
-    [{nombre:'Industrias Andinas S.R.L.',nit:'102345026',rubro:'Alimentos',direccion:'Av. Petrolera km 4',contacto:'Ing. Carla Méndez',cargo:'Jefa de Seguridad Industrial',telefono:'70711111',trab:'85'},[
-      ['Producción','Operador de envasadora',6,[[c1,I(500,'320 350 300 340 360'),'Instalar iluminación localizada en la envasadora.'],[c2,I(500,'520 560 540 510 580')],[c1,R([['Envasado',88.5,7]])],[c2,R([['Envasado',86,6],['Pausas y limpieza',75,2]])]]],
-      ['Producción','Operador de caldero',2,[[c2,R([['Sala de calderos',91,4],['Recorridos de control',82,4]],128),'Cabina de control acústica y uso obligatorio de protector auditivo tipo copa.'],[c2,I(300,'210 250 190 230'),'Cambiar luminarias de la sala de calderos.']]],
-      ['Mantenimiento','Mecánico tornero',2,[[c1,I(750,'640 700 680 720','Trabajo de precisión fina')],[c2,I(750,'780 820 760 800','Trabajo de precisión fina')],[c2,Vb('mb',[['Amoladora angular',3.2,4.1,2.8,1.5]]),'Limitar el uso de la amoladora y usar guantes antivibración.']]],
-      ['Oficinas','Asistente administrativo',4,[[c0,I(500,'380 420 400 450')],[c1,I(500,'470 520 490 510')],[c2,I(500,'540 610 580 560')]]],
-      ['Almacén','Montacarguista',3,[[c2,Vb('ce',[['Montacargas a combustión',0.35,0.3,0.62,6]]),'Mantenimiento del asiento y de las ruedas del montacargas.'],[c2,R([['Conducción',83,6]])]]],
-      ['Almacén','Depósito de materia prima',null,[[c1,F(250,[['Papel y cartón',9000],['Plástico (polietileno)',14000],['Madera',6000]]),'Riesgo alto: reducir el stock de plástico, separar por pasillos y agregar extintores.'],[c2,F(250,[['Papel y cartón',6000],['Plástico (polietileno)',2500],['Madera',4000]]),'Reducir el material almacenado y verificar extintores.']]],
-      ['Producción','Sala de envasado',null,[[c2,F(400,[['Plástico (polietileno)',3000],['Papel y cartón',4000]])]]],
-      ['Mantenimiento','Depósito de combustibles',null,[[c2,F(60,[['Diésel',800],['Gasolina',200],['Caucho',300]]),'Bandeja antiderrame y extintor tipo B junto a los tambores.']]],
-      ['Oficinas','Archivo',null,[[c1,F(30,[['Papel y cartón',1200],['Madera',400]]),'Depurar el archivo y digitalizar documentos antiguos.'],[c2,F(30,[['Papel y cartón',700],['Madera',400]])]]]]],
-    [{nombre:'Metalmecánica Tunari Ltda.',nit:'204567019',rubro:'Metalmecánica',direccion:'Av. Blanco Galindo km 7',contacto:'Lic. Jorge Rocha',cargo:'Gerente de planta',telefono:'70722222',trab:'32'},[
-      ['Taller','Soldador',3,[[c2,I(500,'610 650 590 700')],[c2,Ot('Temperatura','°C',29,30)]]],
-      ['Taller','Operador de amoladora',2,[[c1,Vb('mb',[['Amoladora de 7 pulgadas',5.1,6.3,4.2,3]]),'Cambiar a amoladora con mango antivibración.'],[c2,Vb('mb',[['Amoladora con mango antivibración',3.0,3.6,2.4,2.5]]),'Rotar al personal para bajar el tiempo de uso.'],[c2,R([['Amolado',95,2.5],['Otras tareas',84,5.5]],135),'Protector auditivo doble (tapón y copa) durante el amolado.']]],
-      ['Taller','Operador de prensa',2,[[c1,R([['Prensa',89,7]],132),'Encapsular la prensa.'],[c2,R([['Prensa con cabina',84,7]],126)]]],
-      ['Patio','Operador de cargador frontal',1,[[c2,Vb('ce',[['Cargador frontal',0.6,0.55,0.95,5]]),'Revisar la suspensión del asiento y el estado del patio.']]],
-      ['Taller','Almacén de pinturas y solventes',null,[[c2,F(40,[['Alcohol etílico',600],['Diésel',400],['Plástico (polietileno)',300]]),'Gabinete para inflamables y ventilación del almacén.']]],
-      ['Patio','Depósito de GLP',null,[[c2,F(25,[['GLP',1500]]),'Jaula ventilada para garrafas y señalización de no fumar.']]],
-      ['Oficinas','Oficina de planta',null,[[c2,F(80,[['Papel y cartón',800],['Madera',600]])]]]]],
-    [{nombre:'Distribuidora El Valle S.A.',nit:'305678021',rubro:'Comercio y almacenamiento',direccion:'Calle Jordán 456',contacto:'Sra. Patricia Vargas',cargo:'Administradora',telefono:'70733333',trab:'18'},[
-      ['Oficinas','Atención al cliente',3,[[c2,I(500,'460 480 420 500 440'),'Agregar luminarias sobre los mostradores.']]],
-      ['Depósito','Almacén general',null,[[c1,F(600,[['Papel y cartón',14000],['Textiles (algodón)',10000],['Plástico (polietileno)',15000],['Madera',8000]]),'Bajar el stock acumulado y despejar pasillos.'],[c2,F(600,[['Papel y cartón',12000],['Textiles (algodón)',8000],['Plástico (polietileno)',9000],['Madera',6000]]),'Ordenar el depósito por pasillos y mantener libres las salidas.'],[c2,I(200,'180 220 150 240 210','Almacenes y depósitos')]]],
-      ['Depósito','Depósito de colchones',null,[[c2,F(150,[['Textiles (algodón)',9000],['Plástico (polietileno)',9000]]),'Riesgo alto: dividir el depósito con muro cortafuego o instalar rociadores.']]],
-      ['Depósito','Auxiliar de despacho',4,[[c2,R([['Despacho',78,8]])],[c2,Ot('Humedad relativa','%',45,null)]]]]]];
-  const ids={},VK={};let sh=0;
-  for(const[e0,P]of E){const e=put('empresas',{id:'e'+uid(),ciudad:'Cochabamba',creado:c0,...e0});
-    for(const[area,nombre,trab,M]of P){const p=put('puestos',{id:'u'+uid(),empresaId:e.id,area,nombre,trab:trab?String(trab):'',jornada:'8'});ids[nombre]=p;
-      for(const[f0,sp,recom]of M){const d={...sp.datos,ref:refOf(sp.tipo)},r=calc(sp.tipo,d),vk=e.id+'|'+f0+'|'+sp.tipo;
-        if(!VK[vk])VK[vk]={id:'v'+uid(),empresaId:e.id,tipo:sp.tipo,fecha:f0,nombre:(f0===c0?'Evaluación inicial de ':f0===c2?'Reevaluación de ':'Medición anual de ')+TIPOS[sp.tipo].n.toLowerCase(),motivo:f0===c0?MOTIVOS[0]:MOTIVOS[1],estado:f0===c2?'abierta':'cerrada',tecnico:a.responsable||'Técnico de ejemplo'};
-        const fecha=f0===c2?addD(c2,(sh++)%3):f0;
-        put('mediciones',{id:'m'+uid(),empresaId:e.id,puestoId:p.id,visitaId:VK[vk].id,tipo:sp.tipo,fecha,hora:'10:00',equipoId:eq[sp.tipo]||'',tecnico:a.responsable||'Técnico de ejemplo',ubic:'',datos:d,
-          res:{main:r.main,txt:r.txt,lim:r.lim,limV:r.limV,nivel:r.nivel},obs:'',recom:r.nivel==='ok'?'':recom||'',proxima:addMo(fecha,r.nivel==='no'?1:12)})}}}
-  {const cy={};for(const v of Object.values(VK).sort((x,y)=>x.fecha.localeCompare(y.fecha))){const y=v.fecha.slice(0,4),k=PRE[v.tipo]+y;cy[k]=(cy[k]||0)+1;v.codigo=`${PRE[v.tipo]}-${y}-${String(cy[k]).padStart(3,'0')}`;put('visitas',v)}}
-  const acc=(n,desc,resp,limite,estado,extra={})=>{const p=ids[n];put('acciones',{id:'a'+uid(),empresaId:p.empresaId,puestoId:p.id,desc,resp,limite,estado,creado:c2,...extra})};
-  acc('Operador de caldero','Instalar cabina de control acústica y exigir protector auditivo tipo copa.','Jefe de mantenimiento',addD(t,15),'pendiente');
-  acc('Operador de caldero','Cambiar luminarias de la sala de calderos.','Jefe de mantenimiento',addD(t,-5),'pendiente');
-  acc('Operador de envasadora','Instalar iluminación localizada LED en la envasadora.','Supervisor de producción',addD(c2,-15),'hecha',{cierre:addD(c2,-12),verif:'Remedición: el promedio pasó de 334 a 542 lux.'});
-  acc('Operador de amoladora','Rotar al personal para reducir el tiempo de uso de la amoladora.','Gerente de planta',addD(t,20),'proceso');
-  acc('Atención al cliente','Agregar luminarias sobre los mostradores.','Administradora',addD(t,25),'pendiente');
-  // Solo empresas, puestos y equipos de ejemplo: los reportes los crea quien prueba el sistema.
-  await guard(async()=>{for(const[c,o]of O)if(!['visitas','mediciones','acciones'].includes(c))await save(c,o)},'Datos de ejemplo cargados');render()}
+/* ================= limpieza de los datos de ejemplo de versiones anteriores ================= */
 const EMP_DEMO=['Industrias Andinas S.R.L.','Metalmecánica Tunari Ltda.','Distribuidora El Valle S.A.'];
 async function quitarEjemplosDemo(){if(localStorage.getItem('med-demo-vacia'))return;localStorage.setItem('med-demo-vacia','1');
   const E=DB.empresas.filter(e=>EMP_DEMO.includes(e.nombre)).map(e=>e.id),Q=fullCol('equipos').filter(q=>/\(ejemplo\)$/.test(q.cert||''));if(!E.length&&!Q.length)return;const de=o=>E.includes(o.empresaId);for(const q of Q)await del('equipos',q.id);
@@ -1111,7 +1058,6 @@ document.addEventListener('click',async e=>{const lk=e.target.closest('a[data-st
     case 'csv':csv();break;
     case 'backup':backup();break;
     case 'instalar':if(instEvt){instEvt.prompt();instEvt.userChoice.finally(()=>{instEvt=null;instUI()})}break;
-    case 'demo':demo();break;
   }});
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-act][tabindex]')&&!e.target.closest('dialog')){e.preventDefault();e.target.click()}});
 
