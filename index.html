@@ -1013,7 +1013,7 @@ V.ajustes.after=()=>{instUI();const f=$('#aj');f.onsubmit=async e=>{e.preventDef
 function backup(){const d={app:'mediciones-ocupacionales',v:1,fecha:new Date().toISOString()};for(const c of COLS)d[c]=fullCol(c);download(`respaldo-mediciones-${digits(today())}.json`,JSON.stringify(d),'application/json')}
 
 /* ================= datos de ejemplo ================= */
-async function demo(){if(DB.empresas.length&&!confirm('Ya hay datos. ¿Agregar empresas y mediciones de ejemplo?'))return;
+async function demo(){if(DB.empresas.length&&!confirm('Ya hay datos. ¿Agregar empresas y puestos de ejemplo?'))return;
   const t=today(),c0=addMo(t,-25),c1=addMo(t,-13),c2=addD(t,-20),a=A(),O=[];const put=(c,o)=>{O.push([c,o]);return o};
   const Q=[put('equipos',{id:'q'+uid(),nombre:'Luxómetro digital',tipo:'ilum',modelo:'LX-100',serie:'LX-2231',cal:addMo(t,-11),vence:addD(t,35),cert:'Cert. 0451 (ejemplo)'}),
     put('equipos',{id:'q'+uid(),nombre:'Sonómetro integrador clase 2',tipo:'ruido',modelo:'SN-20',serie:'SN-8812',cal:addMo(t,-5),vence:addMo(t,7),cert:'Cert. 0388 (ejemplo)'}),
@@ -1064,7 +1064,13 @@ async function demo(){if(DB.empresas.length&&!confirm('Ya hay datos. ¿Agregar e
   acc('Operador de envasadora','Instalar iluminación localizada LED en la envasadora.','Supervisor de producción',addD(c2,-15),'hecha',{cierre:addD(c2,-12),verif:'Remedición: el promedio pasó de 334 a 542 lux.'});
   acc('Operador de amoladora','Rotar al personal para reducir el tiempo de uso de la amoladora.','Gerente de planta',addD(t,20),'proceso');
   acc('Atención al cliente','Agregar luminarias sobre los mostradores.','Administradora',addD(t,25),'pendiente');
-  await guard(async()=>{for(const[c,o]of O)await save(c,o)},'Datos de ejemplo cargados');render()}
+  // Solo empresas, puestos y equipos de ejemplo: los reportes los crea quien prueba el sistema.
+  await guard(async()=>{for(const[c,o]of O)if(!['visitas','mediciones','acciones'].includes(c))await save(c,o)},'Datos de ejemplo cargados');render()}
+const EMP_DEMO=['Industrias Andinas S.R.L.','Metalmecánica Tunari Ltda.','Distribuidora El Valle S.A.'];
+async function quitarEjemplosDemo(){if(localStorage.getItem('med-demo-vacia'))return;localStorage.setItem('med-demo-vacia','1');
+  const E=DB.empresas.filter(e=>EMP_DEMO.includes(e.nombre)).map(e=>e.id),Q=fullCol('equipos').filter(q=>/\(ejemplo\)$/.test(q.cert||''));if(!E.length&&!Q.length)return;const de=o=>E.includes(o.empresaId);for(const q of Q)await del('equipos',q.id);
+  for(const m of fullCol('mediciones').filter(de))await del('mediciones',m.id);for(const v of fullCol('visitas').filter(de))await del('visitas',v.id);
+  for(const x of DB.acciones.filter(de))await del('acciones',x.id);for(const p of DB.puestos.filter(de))await del('puestos',p.id);for(const id of E)await del('empresas',id);render()}
 
 /* ================= acciones globales ================= */
 document.addEventListener('click',async e=>{const lk=e.target.closest('a[data-stab],a[data-go-est]');if(lk){if(lk.dataset.stab)stab=lk.dataset.stab;if(lk.dataset.goEst){Object.assign(mf,{emp:'',tipo:'',est:lk.dataset.goEst,q:'',ult:true})}}
@@ -1159,7 +1165,7 @@ setTimeout(async()=>{applyBrand();
       sb.auth.onAuthStateChange((ev,ses)=>setTimeout(()=>{if(ev==='PASSWORD_RECOVERY')showLogin('nueva');else if(ses?.user)start(ses.user);else if(ev==='SIGNED_OUT')stop()},0));
       const{data:{session}}=await sb.auth.getSession();if(session?.user)start(session.user);else if(!/type=recovery/.test(location.hash))showLogin('entrar')}
     catch(e){document.body.innerHTML=`<div class="loading">No se pudo conectar con la base de datos: ${esc(e?.message||e)}</div>`}}
-  else{const b=$('#banner');b.hidden=false;b.innerHTML='<b>Demostración:</b> empresas y mediciones de ejemplo; lo que registres queda solo en este navegador.';$('#logout').textContent='Recargar';await start(null);if(!DB.empresas.length)await demo();trial(b)}
+  else{const b=$('#banner');b.hidden=false;b.innerHTML='<b>Demostración:</b> lo que registres queda guardado solo en este navegador.';$('#logout').textContent='Recargar';await start(null);localStorage.setItem('med-demo-vacia',DB.empresas.length?(localStorage.getItem('med-demo-vacia')||''):'1');await quitarEjemplosDemo();trial(b)}
 },0);
 </script>
 </body>
