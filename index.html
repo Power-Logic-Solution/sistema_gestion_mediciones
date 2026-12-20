@@ -358,12 +358,12 @@ const TIPOS={
 const TK_ALL=Object.keys(TIPOS);let TK=TK_ALL.slice();
 // Tipos deshabilitados: sus registros se guardan aparte (HID) y no se muestran, pero no se borran.
 const HID={mediciones:[],visitas:[],equipos:[]};
-function applyTipos(){const act=A().tiposAct;TK=TK_ALL.filter(t=>!Array.isArray(act)||act.includes(t));if(!TK.length)TK=TK_ALL.slice();
+function applyTipos(){const act=A().tiposOn;TK=TK_ALL.filter(t=>!Array.isArray(act)||act.includes(t));if(!TK.length)TK=TK_ALL.slice();
   const vis=o=>!o||!o.tipo||TK.includes(o.tipo);
   for(const c in HID){const ids=new Set(DB[c].map(o=>o.id)),all=DB[c].concat(HID[c].filter(o=>!ids.has(o.id)));DB[c]=all.filter(vis);HID[c]=all.filter(o=>!vis(o))}
   document.querySelectorAll('.nav .nt').forEach(a=>{a.style.display=TK.includes((a.dataset.v||'').slice(5))?'':'none'})}
 const fullCol=c=>c in HID?DB[c].concat(HID[c]):DB[c];
-const DEF={id:'general',nombre:CFG.nombre||'Mediciones Ocupacionales',responsable:'',profesion:'',registro:'',telefono:'',correo:'',direccion:'',ciudad:'Cochabamba',color:CFG.color||'#1e5aa8',ultInf:0,tiposAct:['fuego'],
+const DEF={id:'general',nombre:CFG.nombre||'Mediciones Ocupacionales',responsable:'',profesion:'',registro:'',telefono:'',correo:'',direccion:'',ciudad:'Cochabamba',color:CFG.color||'#1e5aa8',ultInf:0,tiposOn:TK_ALL.slice(),
   tareas:[['Pasillos y áreas de circulación',100],['Almacenes y depósitos',200],['Trabajo basto o manual simple',300],['Oficina: trabajo general',300],['Oficina: lectura, escritura y computadora',500],['Trabajo de precisión media',500],['Trabajo de precisión fina',750],['Trabajo muy fino / control de calidad',1000]],
   unifMin:0.5,rCrit:85,rQ:3,rAcc:80,rPico:140,vMbA:2.5,vMbL:5,vCeA:0.5,vCeL:1.15,fBajo:850,fMedio:3400,
   materiales:[['Madera',18.4],['Papel y cartón',16.7],['Textiles (algodón)',16.7],['Plástico (polietileno)',43],['PVC',18],['Caucho',37],['Gasolina',44],['Diésel',43],['GLP',46],['Alcohol etílico',27]],
@@ -587,15 +587,17 @@ function accDialog(x0={}){const isNew=!x0.id;const x={id:'a'+uid(),estado:'pendi
 /* --- medición --- */
 const RC={ruido:['per',[['desc','Actividad o periodo'],['L','LAeq dB(A)','num'],['h','Horas','num']]],
   vib:['ops',[['desc','Herramienta u operación'],['ax','Eje X','num'],['ay','Eje Y','num'],['az','Eje Z','num'],['h','Horas','num']]],
-  fuego:['mat',[['desc','Material','','list="dlMat"'],['kg','Masa (kg)','num'],['pc','MJ/kg','num']]]};
-const rowTR=(cols,r={})=>`<tr data-row>${cols.map(c=>`<td><input data-k="${c[0]}"${c[2]?` class="${c[2]}" inputmode="decimal"`:''} ${c[3]||''} value="${esc(r[c[0]]??'')}" aria-label="${esc(c[1])}"></td>`).join('')}<td class="x"><button type="button" class="ghost" data-delrow aria-label="Quitar fila">✕</button></td></tr>`;
+  fuego:['mat',[['desc','Material','','mat'],['kg','Masa (kg)','num'],['pc','MJ/kg','num']]]};
+const matSel=(v='')=>{const L=A().materiales;if(v&&!L.some(x=>x[0].toLowerCase()===v.toLowerCase()))return `<input data-k="desc" value="${esc(v)}" aria-label="Material" placeholder="Escribe el material">`;
+  return `<select data-k="desc" data-mat aria-label="Material"><option value="">Elegir material…</option>${L.map(x=>`<option${x[0].toLowerCase()===v.toLowerCase()?' selected':''}>${esc(x[0])}</option>`).join('')}<option value="__otro">Otro material (escribir)…</option></select>`};
+const rowTR=(cols,r={})=>`<tr data-row>${cols.map(c=>`<td>${c[3]==='mat'?matSel(r[c[0]]??''):`<input data-k="${c[0]}"${c[2]?` class="${c[2]}" inputmode="decimal"`:''} ${c[3]||''} value="${esc(r[c[0]]??'')}" aria-label="${esc(c[1])}">`}</td>`).join('')}<td class="x"><button type="button" class="ghost" data-delrow aria-label="Quitar fila">✕</button></td></tr>`;
 function rowsHTML(t,rows){const[name,cols]=RC[t];if(!rows||!rows.length)rows=[{}];
   return `<div class="tw"><table class="rows" data-rows="${name}"><thead><tr>${cols.map(c=>`<th>${esc(c[1])}</th>`).join('')}<th></th></tr></thead><tbody>${rows.map(r=>rowTR(cols,r)).join('')}</tbody></table></div><div><button type="button" class="sm" data-addrow="${t}">+ Agregar fila</button></div>`}
-const readRows=(f,name)=>$$(`table[data-rows=${name}] tr[data-row]`,f).map(tr=>Object.fromEntries($$('input',tr).map(i=>[i.dataset.k,i.value.trim()]))).filter(r=>Object.values(r).some(v=>v!==''));
+const readRows=(f,name)=>$$(`table[data-rows=${name}] tr[data-row]`,f).map(tr=>Object.fromEntries($$('input,select',tr).map(i=>[i.dataset.k,i.value.trim()]))).filter(r=>Object.values(r).some(v=>v!==''));
 const HINT={ilum:'Mide en varios puntos del plano de trabajo (escritorio, mesa, máquina). El sistema calcula promedio, mínimo y uniformidad.',
   ruido:'Una fila por cada actividad de la jornada, con su nivel y cuántas horas dura. Si usaste dosímetro toda la jornada, una sola fila.',
   vib:'Aceleración ponderada en m/s² por eje y horas de uso al día de cada herramienta o vehículo.',
-  fuego:'Anota los materiales que se pueden quemar en el sector, con su masa aproximada. El poder calorífico se completa solo para los materiales de la lista.',
+  fuego:'Anota los materiales que se pueden quemar en el sector, con su masa aproximada. Elige el material de la lista y el poder calorífico se completa solo; si no está, elige «Otro material» y escríbelo.',
   otro:'Para temperatura, humedad, polvo, gases u otro parámetro. Si no hay referencia, deja ese campo vacío.'};
 const SUG={ilum:'Ej.: Aumentar la iluminación general o agregar iluminación localizada en el puesto; limpiar o cambiar luminarias.',
   ruido:'Ej.: Dotar y exigir protección auditiva, reducir el tiempo de exposición, aislar o dar mantenimiento a la fuente de ruido.',
@@ -612,7 +614,7 @@ function tipoFields(t,d){const a=A();
       <label class="span2">Lecturas en lux *<textarea name="puntos" inputmode="decimal" placeholder="Separadas por espacio o una por línea. Ej.: 420 455 480 390 510">${esc(d.puntos)}</textarea></label></div>`}
   if(t==='ruido')return `${rowsHTML('ruido',d.per)}<div class="g g2"><label>Pico máximo dB(C)<input name="pico" inputmode="decimal" value="${esc(d.pico)}" placeholder="Opcional"></label><label>Tipo de ruido<select name="clase">${opts([['Continuo','Continuo'],['Intermitente','Intermitente'],['De impacto','De impacto']],d.clase)}</select></label></div>`;
   if(t==='vib')return `<label>Tipo de exposición<select name="cat">${opts([['mb','Mano-brazo (herramientas)'],['ce','Cuerpo entero (vehículos, plataformas)']],d.cat)}</select></label>${rowsHTML('vib',d.ops)}`;
-  if(t==='fuego')return `<label style="max-width:240px">Superficie del sector (m²) *<input name="area" inputmode="decimal" value="${esc(d.area)}"></label>${rowsHTML('fuego',d.mat)}<datalist id="dlMat">${a.materiales.map(x=>`<option value="${esc(x[0])}">`).join('')}</datalist>`;
+  if(t==='fuego')return `<label style="max-width:240px">Superficie del sector (m²) *<input name="area" inputmode="decimal" value="${esc(d.area)}"></label>${rowsHTML('fuego',d.mat)}`;
   return `<div class="g g2"><label>Parámetro *<input name="param" list="dlOtros" value="${esc(d.param)}" placeholder="Ej.: Temperatura"><datalist id="dlOtros">${a.otros.map(x=>`<option value="${esc(x[0])}">`).join('')}</datalist></label>
     <label>Unidad<input name="unidad" value="${esc(d.unidad)}" placeholder="Ej.: °C"></label>
     <label>Valor medido *<input name="valor" inputmode="decimal" value="${esc(d.valor)}"></label>
@@ -671,7 +673,9 @@ function medDialog(m0={}){
       E.fecha.onchange=()=>{prox();eqW()};E.proxima.oninput=()=>{proxT=true};E.crearAcc.onchange=()=>{E.crearAcc.dataset.t='1'};
       for(const r of $$('input[name=tipo]',f))r.onchange=()=>{if(tipo()!==cur){cur=tipo();setT(cur)}};
       f.addEventListener('input',e=>{if(e.target.closest('#tf'))upd()});
-      f.addEventListener('change',e=>{const i=e.target;if(i.dataset?.k==='desc'&&i.closest('table[data-rows=mat]')){const x=a.materiales.find(y=>y[0].toLowerCase()===i.value.trim().toLowerCase()),pc=i.closest('tr').querySelector('[data-k=pc]');if(x&&!pc.value){pc.value=String(x[1]).replace('.',',');upd()}}});
+      f.addEventListener('change',e=>{const i=e.target;if(i.dataset?.k==='desc'&&i.closest('table[data-rows=mat]')){
+        if(i.value==='__otro'){const n=document.createElement('input');n.dataset.k='desc';n.placeholder='Escribe el material';n.setAttribute('aria-label','Material');i.replaceWith(n);n.focus();return}
+        const x=a.materiales.find(y=>y[0].toLowerCase()===i.value.trim().toLowerCase()),pc=i.closest('tr').querySelector('[data-k=pc]');if(x&&(i.tagName==='SELECT'||!pc.value)){pc.value=String(x[1]).replace('.',',');upd()}}});
       f.addEventListener('click',e=>{const ad=e.target.closest('[data-addrow]'),dr=e.target.closest('[data-delrow]');
         if(ad){const[name,cols]=RC[ad.dataset.addrow];const tb=$(`table[data-rows=${name}] tbody`,f);tb.insertAdjacentHTML('beforeend',rowTR(cols));tb.lastElementChild.querySelector('input').focus()}
         if(dr){const tr=dr.closest('tr'),tb=tr.parentElement;if(tb.children.length>1)tr.remove();else for(const i of $$('input',tr))i.value='';upd()}});
@@ -1012,7 +1016,7 @@ V.ajustes.after=()=>{instUI();const f=$('#aj');f.onsubmit=async e=>{e.preventDef
   o.tareas=pares(g('tareas')).map(([t,v])=>[t,num(v)]).filter(x=>x[1]>0);o.materiales=pares(g('materiales')).map(([t,v])=>[t,num(v)]).filter(x=>x[1]>0);o.otros=pares(g('otros')).map(([t,u])=>[t,u||'']);
   if(!o.tareas.length){toast('Agrega al menos una tarea con su nivel en lux');return}
   o.frec=Object.fromEntries(TK_ALL.map(t=>[t,num(g('frec_'+t))||12]));o.metodo=Object.fromEntries(TK_ALL.map(t=>[t,g('met_'+t)||DEF.metodo[t]]));
-  o.tiposAct=[...f.querySelectorAll('input[name=tAct]:checked')].map(x=>x.value);if(!o.tiposAct.length){toast('Deja al menos un tipo de medición habilitado');return}
+  delete o.tiposAct;o.tiposOn=[...f.querySelectorAll('input[name=tAct]:checked')].map(x=>x.value);if(!o.tiposOn.length){toast('Deja al menos un tipo de medición habilitado');return}
   await guard(()=>save('ajustes',o),'Ajustes guardados');applyBrand();render()};
   $('#rest').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{const d=JSON.parse(await file.text());if(d.app!=='mediciones-ocupacionales')throw new Error('El archivo no es un respaldo de este sistema');
     const n=COLS.reduce((s,c)=>s+(d[c]||[]).length,0);if(!confirm(`¿Restaurar ${n} registros del ${d.fecha?fmtD(d.fecha.slice(0,10)):'respaldo'}?`))return;
